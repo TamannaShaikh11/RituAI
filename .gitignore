@@ -1,0 +1,75 @@
+# Node.js / React / Vite
+node_modules/
+dist/
+build/
+.vite/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Python bytecode, caches, and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+*credentials*
+*access_token*
+*refresh_token*
+secrets/
+
+# Machine-specific and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# Model weights, caches, and generated training artifacts
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.onnx
+*.faiss
+**/.cache/huggingface/
+**/model_cache/
+**/checkpoints/
+training_outputs/
+temporary_datasets/
+experiment_outputs/
+runs/
+
+# Temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+*.orig
+
+# NOTE: backend/.venv currently has a nested venv-generated .gitignore with `*`;
+# it hides backend/.venv/main.py along with the environment. Move application
+# source out of the virtual environment before publishing the backend.
+
