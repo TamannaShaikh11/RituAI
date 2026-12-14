@@ -118,20 +118,7 @@ async function getOpenMeteoEnvironment(latitude, longitude) {
   }
 }
 
-function normalizeChatLanguage(question) {
-  const hindiPrefix = "कृपया हिंदी में उत्तर दें। प्रश्न:";
-  const hinglishPrefix = "Please answer in Hinglish (Hindi written in Latin script). Question:";
 
-  if (question.startsWith(hindiPrefix)) {
-    return { question: question.slice(hindiPrefix.length).trim(), language: "hi" };
-  }
-  if (question.startsWith(hinglishPrefix)) {
-    return { question: question.slice(hinglishPrefix.length).trim(), language: "hinglish" };
-  }
-  return { question, language: "en" };
-}
-
-export const api = {
   health: async () => {
     const result = await get("/health", 5000);
     // The inference service reports "degraded" while approved RAG is unavailable.
@@ -157,11 +144,17 @@ export const api = {
   seasonalKnowledge: async () => ({ count: 0, results: [] }),
 
   chat: (payload) => {
-    const normalized = normalizeChatLanguage(String(payload?.question || "").trim());
+    // Preserve the language instruction embedded by App.jsx and pass live context
+    // through to the backend inference service.
+    const body = {
+      question: String(payload?.question || "").trim(),
+      ritu: payload?.ritu || null,
+      environment: payload?.environment || null,
+    };
     return request("/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(normalized),
+      body: JSON.stringify(body),
     }, 120000);
   },
 };
