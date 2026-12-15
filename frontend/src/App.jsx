@@ -18,6 +18,50 @@ const KNOWLEDGE_TYPE_LABELS = {
   हिंदी: { observed: "मापा गया तथ्य", source: "आयुर्वेदिक स्रोत ज्ञान", system: "प्रणाली की व्याख्या" },
   Hinglish: { observed: "Observed fact", source: "Ayurvedic source knowledge", system: "System interpretation" },
 };
+
+const WISDOM_COPY = {
+  English: {
+    nav: "Ayurvedic wisdom",
+    title: "Wisdom from Ayurveda",
+    context: "A general principle on seasonal suitability",
+    englishLabel: "Educational English rendering",
+    hindiLabel: "Simple Hindi meaning · modern explanation",
+    relevance: (ritu) => "For " + ritu + ", this verse offers a general principle about seasonally suitable diet and conduct. It does not give a specific regimen for this Ritu.",
+    source: "Caraka Saṃhitā · Sūtrasthāna · Tasyāśitīya Adhyāya · 6.3",
+    review: "Desk review: needs revision. Final expert approval is pending; this passage is shown for education, not as approved evidence.",
+    status: "Pending final review",
+    sourceLink: "View cited chapter",
+  },
+  हिंदी: {
+    nav: "आयुर्वेदिक ज्ञान",
+    title: "आयुर्वेद से ज्ञान",
+    context: "ऋतु-अनुकूलता का एक सामान्य सिद्धांत",
+    englishLabel: "अंग्रेज़ी शैक्षिक भावार्थ",
+    hindiLabel: "सरल हिंदी अर्थ · आधुनिक व्याख्या",
+    relevance: (ritu) => ritu + " के संदर्भ में यह श्लोक ऋतु-अनुकूल आहार और आचरण का सामान्य सिद्धांत बताता है। यह इस ऋतु के लिए कोई विशिष्ट दिनचर्या नहीं देता।",
+    source: "चरक संहिता · सूत्रस्थान · तस्याशितीय अध्याय · ६.३",
+    review: "डेस्क समीक्षा: संशोधन आवश्यक। विशेषज्ञ की अंतिम स्वीकृति लंबित है; यह पाठ शैक्षिक संदर्भ के लिए है, स्वीकृत साक्ष्य के रूप में नहीं।",
+    status: "अंतिम समीक्षा लंबित",
+    sourceLink: "उद्धृत अध्याय देखें",
+  },
+  Hinglish: {
+    nav: "Ayurveda wisdom",
+    title: "Wisdom from Ayurveda",
+    context: "Seasonal suitability ka ek general principle",
+    englishLabel: "Educational English rendering",
+    hindiLabel: "Saral Hinglish arth · modern explanation",
+    relevance: (ritu) => ritu + " ke liye yeh shloka ritu-anukool aahar aur aacharan ka general principle batata hai; ismein is Ritu ki specific dincharya nahi di gayi.",
+    source: "Caraka Saṃhitā · Sūtrasthāna · Tasyāśitīya Adhyāya · 6.3",
+    review: "Desk review: needs revision. Final expert approval is pending; this passage is shown for education, not as approved evidence.",
+    status: "Pending final review",
+    sourceLink: "View cited chapter",
+  },
+};
+const RITU_SHLOKA = "तस्याशिताद्यादाहाराद्बलं वर्णश्च वर्धते।\nयस्यर्तुसात्म्यं विदितं चेष्टाहारव्यपाश्रयम्॥३॥";
+const RITU_SHLOKA_IAST = "Tasyāśitādyād āhārād balaṃ varṇaś ca vardhate | yasyartusātmyaṃ viditaṃ ceṣṭāhāravyapāśrayam || 3 ||";
+const RITU_SHLOKA_ENGLISH = "Strength and complexion are enhanced in a person who understands and follows seasonal suitability in relation to diet and conduct.";
+const RITU_SHLOKA_HINDI = "जो व्यक्ति ऋतु के अनुकूल आहार और आचरण को समझता और अपनाता है, उसमें बल और वर्ण (रूप) की वृद्धि कही गई है।";
+
 const numericValue = (value, suffix = "") => typeof value === "number" && Number.isFinite(value) ? `${value}${suffix}` : "Unavailable";
 const localDateLocale = { English: "en-IN", हिंदी: "hi-IN", Hinglish: "en-IN" };
 const safeLanguage = (value) => languages.includes(value) ? value : "English";
@@ -115,8 +159,6 @@ export default function App() {
   const [knowledgeData, setKnowledgeData] = useState([]);
   const [knowledgeError, setKnowledgeError] = useState("");
   const [knowledgeLoading, setKnowledgeLoading] = useState(false);
-  const [healthStatus, setHealthStatus] = useState("checking");
-  const [healthError, setHealthError] = useState("");
   const [stage, setStage] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [chatMessages, setChatMessages] = useState([]);
@@ -133,6 +175,7 @@ export default function App() {
   const knowledgeSectionRef = useRef(null);
 
   const t = (key) => messages[language][key] ?? messages.English[key] ?? key;
+  const wisdomCopy = WISDOM_COPY[language] || WISDOM_COPY.English;
   const dateLocale = localDateLocale[language] || "en-IN";
   const calendar = useMemo(() => getRituContext(), []);
   const currentRitu = calendar.current;
@@ -350,9 +393,8 @@ export default function App() {
   useEffect(() => { chatEndRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [chatMessages, chatLoading]);
 
   async function checkHealth() {
-    setHealthStatus("checking"); setHealthError("");
-    try { const result = await api.health(); setHealthStatus(result.status === "ok" ? "connected" : "unavailable"); }
-    catch (error) { setHealthStatus("unavailable"); setHealthError(error.message); }
+    try { await api.health(); }
+    catch { /* Weather and chat display actionable errors when their requests are used. */ }
   }
 
   async function fetchSeasonalData() {
@@ -459,9 +501,8 @@ export default function App() {
     <nav className={`nav${navCondensed ? " is-condensed" : ""}`}><a className="brand" href="#home" aria-label="RITU-AI home"><span className="brand-mark">ऋ</span><span><b>RITU<span className="brand-dash">—</span>AI</b><small>SEASONAL INTELLIGENCE</small></span></a>
       <button className="menu-toggle" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>☰</button>
       <div className={`nav-links ${menuOpen ? "open" : ""}`}>
-        {[t("navSeason"), t("navWeather"), t("navKnowledge"), t("navAbout")].map((item, i) => <a key={i} href={["#ritus", "#weather", "#knowledge", "#about"][i]} onClick={() => setMenuOpen(false)}>{item}</a>)}
+        {[[t("navSeason"), "#ritus"], [t("navWeather"), "#weather"], [t("navKnowledge"), "#knowledge"], [wisdomCopy.nav, "#wisdom"], [t("navAbout"), "#about"]].map(([item, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{item}</a>)}
         <label className="language"><span className="sr-only">Language</span><select value={language} onChange={(event) => setLanguage(safeLanguage(event.target.value))}>{languages.map((item) => <option key={item}>{item}</option>)}</select></label>
-        <button className={`connection-pill connection-${healthStatus}`} onClick={checkHealth} aria-live="polite" title={healthError || t("connection")}>{t("connection")}: {healthStatus === "connected" ? "✓" : healthStatus === "checking" ? "…" : "!"}</button>
       </div>
     </nav>
 
@@ -470,15 +511,11 @@ export default function App() {
       <a className="scroll-cue" href="#ritus" aria-label={t("exploreRitus")}><span/>{t("exploreRitus")}</a>
     </section>
 
-    <section className="intro-band"><span className="section-kicker">{t("lens")}</span><p>{t("lensLine1")} <em>{t("hereNow")}</em><br/>{t("lensLine2")} <em>{t("timeNature")}</em></p><span className="intro-mark">✳</span></section>
-
     <section className="section ritu-section" id="ritus"><div className="section-head reveal"><div><span className="section-kicker">{t("exploreCycle")}</span><h2>{t("sixRhythms")}</h2><p className="section-sub">{t("selectRituHelp")}</p></div><span className="calendar-tag">{t("calendarLabel")}</span></div>
       <div className="ritu-grid">{RITUS.map((ritu, index) => <button key={ritu.name} className={`ritu-card reveal ${activeName === ritu.name ? "selected" : ""}`} onClick={() => setSelectedRitu(ritu.name)} aria-pressed={activeName === ritu.name} style={{ "--reveal-delay": `${index * 70}ms` }}><img src={ritu.image} alt={ritu.alt} loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }}/><span className="ritu-index">0{index + 1} / 06</span><span className="ritu-card-bottom"><span className="ritu-name">{seasonName(ritu)}</span><span className="ritu-sanskrit">{language === "हिंदी" ? "" : ritu.sanskrit}</span><span className="ritu-date">{startDates(ritu)}</span><span className="ritu-arrow">↗</span></span></button>)}</div>
       <div className="selected-season"><div className="selected-symbol">{activeRitu.name.slice(0, 1)}</div><div><span className="section-kicker">{t("selectedSeason")}</span><h3>{seasonName(activeRitu)} <span>{language === "हिंदी" ? "" : activeRitu.sanskrit}</span></h3><p>{startDates(activeRitu)} · {t("calendarNote")}</p></div><button className="quiet-button" onClick={() => setSelectedRitu("")} disabled={!selectedRitu}>{t("returnCurrent")} ↗</button></div>
       <p className="fine-print">{t("calendarNote")} {seasonalData?.status === "prototype_data_pending_source_validation" && seasonalData.ritu !== currentRitu.name ? `Backend month prototype reports ${seasonalData.ritu}; it is pending validation and is not used for the configured mid-month calculation.` : ""}</p>
     </section>
-
-    <section className="editorial-section reveal" aria-label={t("closerLook")}><div className="editorial-copy"><span className="section-kicker">{t("closerLook")}</span><h2>{t("natureDetails")}</h2><p>{t("botanicalIntro")}</p></div><figure className="editorial-photo herbs-photo"><img src="/assets/images/botanical-rosemary.webp" alt="Close-up of rosemary leaves growing on a garden stem" loading="lazy"/><figcaption><span>{t("botanicalDetail")}</span><b>{t("leavesRain")}</b></figcaption></figure><figure className="editorial-photo spices-photo"><img src="/assets/images/indian-spices.webp" alt="Indian spices arranged in small bowls" loading="lazy"/><figcaption><span>{t("ingredientStudy")}</span><b>{t("colourOrigin")}</b></figcaption></figure></section>
 
     <section className="weather-section" id="weather"><div className="weather-inner"><div className="section-head light-head"><div><span className="section-kicker">{t("envSection")}</span><h2>{t("grounded")}<br/><em>{t("hereNow")}</em></h2><p className="section-sub">{t("liveConditions")}</p></div><div className="weather-controls"><div className="location-label"><span className="live-dot"/> {t(locationStatus)}</div><div className="weather-actions"><button className="button button-gold" onClick={detectLocation} disabled={environmentLoading}>{t("detect")} <span>↗</span></button><button className="quiet-button weather-refresh" onClick={refreshWeather} disabled={environmentLoading}>{environmentLoading ? t("checkingEvidence") : t("refresh")}</button></div>{coordinates && <small>{coordinates.latitude.toFixed(4)}, {coordinates.longitude.toFixed(4)}</small>}</div></div>
       {environmentError && <div className="notice error-notice" role="alert">{environmentError}<button className="inline-retry" onClick={refreshWeather}>{t("refresh")}</button></div>}
@@ -487,10 +524,6 @@ export default function App() {
       {environmentData && <><div className={`weather-grid weather-grid-${weatherMood}`}>{metrics.map((metric) => <article className="metric" key={metric.key}><span className="metric-icon">{metric.icon}</span><span className="metric-name">{metric.title}</span><strong>{metric.amount}</strong><small>{t("observation")}</small></article>)}</div><div className="data-line"><span>{t("observedFacts")}</span><span>{t("provider")} · {environmentData.provider || t("unavailable")}</span><span>{t("observedAt")} · {environmentData.observed_at ? new Date(environmentData.observed_at).toLocaleString(dateLocale) : t("unavailable")}</span><span>Retrieved · {environmentData.retrieved_at ? new Date(environmentData.retrieved_at).toLocaleString(dateLocale) : t("unavailable")}</span></div><div className="data-line"><span>Location</span><span>{environmentData.location?.latitude?.toFixed?.(4) ?? coordinates?.latitude.toFixed(4)}, {environmentData.location?.longitude?.toFixed?.(4) ?? coordinates?.longitude.toFixed(4)}</span><span>Ritu · {seasonName(currentRitu)}</span></div><div className="notice baseline-notice"><span>↗</span><p><b>{t("historicalRef")}</b><br/>{t("noBaseline")}</p></div></>}
     </div></section>
 
-    <EngravedDivider />
-    <section className="section alignment-section"><div className="section-head"><div><span className="section-kicker">{t("envSeason")}</span><h2>{t("twoContexts")}</h2><p className="section-sub">{t("compareHelp")}</p></div></div><div className="comparison"><div className="comparison-side"><span className="comparison-icon">◉</span><span className="comparison-label">{t("observedFacts")}</span><h3>{environmentData ? t("localWeather") : t("awaitingLocation")}</h3><p>{environmentData ? `${environmentData.provider || t("unavailable")} · ${environmentData.observed_at || t("unavailable")}` : t("detectForReadings")}</p><div className="mini-values">{metrics.map((metric) => <span key={metric.key}><b>{metric.amount}</b>{metric.title}</span>)}</div></div><div className="comparison-center"><span>↔</span><small>{t("comparisonUnavailable")}</small></div><div className="comparison-side season-side"><span className="comparison-icon">✳</span><span className="comparison-label">{t("seasonalContext")}</span><h3>{seasonName(currentRitu)}</h3><p>{startDates(currentRitu)}</p><div className="season-data"><span><b>Calendar</b>{t("midMonthLabel") || "Mid-month boundaries"}</span></div></div></div><div className="comparison-result"><span className="result-mark">i</span><div><b>{t("comparisonUnavailable")}</b><p>{t("comparisonMissing")}</p></div><span className="not-health">{t("notHealth")}</span></div></section>
-
-    <EngravedDivider />
     <section className={`knowledge-section knowledge-theme-${activeRitu.tone}`} id="knowledge" ref={knowledgeSectionRef}>
       <div className="knowledge-atmosphere" aria-hidden="true"><div className="knowledge-mandala"/><i/><i/><i/><i/><i/><i/></div>
       <div className="knowledge-inner">
@@ -517,10 +550,8 @@ export default function App() {
           </div>
         </div>
         <div className="framework knowledge-enter"><div className="framework-list" role="tablist" aria-label={t("knowledgeSection")}>{messages[language].frameworkStages.map((name, index) => <button role="tab" aria-selected={stage === index} aria-controls="knowledge-stage-panel" className={stage === index ? "active" : ""} onClick={() => setStage(index)} key={STAGE_INDEX[index]}><span>0{index + 1}</span>{name}<span className="stage-arrow">↗</span></button>)}</div><div className="framework-detail" id="knowledge-stage-panel" role="tabpanel" aria-live="polite"><span className="section-kicker">{t("stage")} 0{stage + 1} / 08</span>{knowledgeType && <span className="knowledge-type-badge knowledge-stage-type">{knowledgeType}</span>}<h3>{messages[language].frameworkStages[stage]}</h3><p>{messages[language].stageDescriptions[stage]} {stage === 2 ? `${t("selectedSeason")}: ${seasonName(currentRitu)}.` : ""}</p>
-      {stage === 0 && <div className="stage-data"><div className="stage-data-head"><b>{environmentData ? t("observedFacts") : t("currentEnvUnavailable")}</b>{environmentData && <button className="quiet-button" onClick={refreshWeather} disabled={environmentLoading}>{t("refresh")}</button>}</div><div className="mini-values stage-values">{metrics.map((metric) => <span key={metric.key}><b>{metric.amount}</b>{metric.title}</span>)}</div>{environmentData && <small>{t("provider")}: {environmentData.provider || t("unavailable")} · {t("observedAt")}: {environmentData.observed_at || t("unavailable")}</small>}</div>}
       {stage === 2 && <div className="stage-data"><b>{seasonName(currentRitu)}</b><p>{startDates(currentRitu)} · {t("transitionDate")}: {formatCalendarDate(calendar.upcomingTransition, dateLocale)}</p>{seasonalData?.status === "prototype_data_pending_source_validation" && <small>Backend prototype mapping: {seasonalData.ritu} · {seasonalData.status}. The configured midpoint calendar is used for current Ritu calculation.</small>}{seasonalError && <small>{t("seasonalUnavailable")}: {seasonalError}</small>}</div>}
       {stage === 7 && <div className="stage-data"><b>{calendar.sandhi ? t("sandhiActive") : t("sandhiInactive")}</b><p>{t("previousRitu")}: {seasonName(calendar.sandhi?.previous || currentRitu)} · {t("upcomingRitu")}: {seasonName(calendar.sandhi?.upcoming || calendar.upcoming)}</p>{calendar.sandhi && <small>{t("transitionDate")}: {formatCalendarDate(calendar.sandhi.date, dateLocale)} · {t("dayOfWindow")}: {calendar.sandhi.dayNumber}/14</small>}</div>}
-      <div className="source-state"><span>◈</span><div><b>{knowledgeLoading ? t("checkingEvidence") : stageRecords.length ? t("backendReviewed") : t("noApprovedEvidence")}</b><small>{knowledgeError || (stageRecords.length ? `${stageRecords.length} reviewed record(s) for ${activeName}.` : t("noEvidence"))}</small></div></div>
       </div></div>
       <EvidenceRecords records={stageRecords} loading={knowledgeLoading} error={knowledgeError ? `${t("evidenceError")} ${knowledgeError}` : ""} t={t} sourceType={KNOWLEDGE_TYPE_LABELS[language].source}/>
     </div></section>
@@ -528,7 +559,30 @@ export default function App() {
     <EngravedDivider />
     <section className="section sandhi-section"><div className="sandhi-symbol">◌</div><div><span className="section-kicker">{t("sandhiSection")}</span><h2>{t("betweenSeasons")}<br/>{t("andNext")}</h2><p>{t("sandhiRule")}</p><span className="sandhi-status">{calendar.sandhi ? t("sandhiActive") : t("sandhiInactive")}</span><div className="sandhi-detail"><p>{t("previousRitu")}: <b>{seasonName(calendar.sandhi?.previous || currentRitu)}</b></p><p>{t("upcomingRitu")}: <b>{seasonName(calendar.sandhi?.upcoming || calendar.upcoming)}</b></p><p>{t("transitionDate")}: <b>{formatCalendarDate(calendar.sandhi?.date || calendar.upcomingTransition, dateLocale)}</b></p>{calendar.sandhi ? <p>{t("dayOfWindow")}: <b>{calendar.sandhi.dayNumber}/14</b></p> : <p>{calendar.daysUntilNextTransition} {t("daysToTransition")}</p>}<small>{formatCalendarDate(calendar.sandhi?.startsAt || new Date(calendar.upcomingTransition.getFullYear(), calendar.upcomingTransition.getMonth(), calendar.upcomingTransition.getDate() - 7), dateLocale)} — {formatCalendarDate(calendar.sandhi?.endsAtExclusive || new Date(calendar.upcomingTransition.getFullYear(), calendar.upcomingTransition.getMonth(), calendar.upcomingTransition.getDate() + 6), dateLocale)}</small></div></div><div className="timeline"><span>{t("previousRitu")}</span><i/><b>7 days</b><i className="timeline-active"/><b>7 days</b><i/><span>{t("upcomingRitu")}</span></div></section>
 
-    <section className="section assistant-section"><div className="assistant-copy"><span className="section-kicker">06 — {t("chatSection")}</span><h2>{t("chatTitle")}<br/><em>{t("carefulAnswers")}</em></h2><p>{t("chatIntro")}</p><span className="assistant-pill">{healthStatus === "connected" ? "FASTAPI · /CHAT" : t("chatBackendDown")}</span></div><div className="chat-preview"><div className="chat-photo"><img src="/assets/images/botanical-rosemary.webp" alt="" loading="lazy"/><span>AYURPARAM · EDUCATIONAL ASSISTANT</span></div><div className="chat-head"><span className="chat-avatar">ऋ</span><span><b>AyurParam</b><small>{t("chatSection")}</small></span><button className="chat-clear" onClick={() => { setChatMessages([]); setChatError(""); setLastChatQuestion(""); }}>{t("clearChat")}</button></div><div className="chat-body" aria-live="polite">{chatMessages.length === 0 && <><span className="chat-note">EDUCATIONAL QUESTIONS</span>{CHAT_STARTERS[language].map((starter) => <button className="chat-starter" key={starter} onClick={() => void sendChat(starter)} disabled={chatLoading}>{starter}</button>)}</>}{chatMessages.map((message) => (
+    <section className="wisdom-section" id="wisdom" aria-labelledby="wisdom-title">
+      <div className="wisdom-inner">
+        <div className="wisdom-heading">
+          <span className="section-kicker">{wisdomCopy.context}</span>
+          <h2 id="wisdom-title">{wisdomCopy.title}</h2>
+        </div>
+        <article className="wisdom-card">
+          <span className="wisdom-label">{language === "हिंदी" ? "मूल संस्कृत · मूल पाठ" : language === "Hinglish" ? "Mool Sanskrit · original text" : "Original Sanskrit"}</span>
+          <blockquote lang="sa" className="wisdom-sanskrit">{RITU_SHLOKA}</blockquote>
+          <p className="wisdom-transliteration" lang="sa-Latn">{RITU_SHLOKA_IAST}</p>
+          <div className="wisdom-meanings">
+            <div><span className="wisdom-label">{wisdomCopy.englishLabel}</span><p>{RITU_SHLOKA_ENGLISH}</p></div>
+            <div><span className="wisdom-label">{wisdomCopy.hindiLabel}</span><p lang={language === "Hinglish" ? "hi-Latn" : "hi"}>{language === "Hinglish" ? "Jo vyakti ritu ke anukool aahar aur aacharan ko samajhta aur apnata hai, usmein bala aur varna (roop) ki vriddhi kahi gayi hai." : RITU_SHLOKA_HINDI}</p></div>
+          </div>
+          <p className="wisdom-relevance">{wisdomCopy.relevance(seasonName(activeRitu))}</p>
+          <div className="wisdom-source">
+            <div><span className="wisdom-review-status">{wisdomCopy.status}</span><p>{wisdomCopy.source}</p><small>{wisdomCopy.review}</small><small>2020 New Edition · Translator/commentator: Nathani N. · DOI: 10.47468/CSNE.2020.e01.s01.008</small></div>
+            <a href="https://www.carakasamhitaonline.com/index.php?title=Tasyashitiya_adhyaya" target="_blank" rel="noreferrer">{wisdomCopy.sourceLink} ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section className="section assistant-section"><div className="assistant-copy"><span className="section-kicker">06 — {t("chatSection")}</span><h2>{t("chatTitle")}<br/><em>{t("carefulAnswers")}</em></h2><p>{t("chatIntro")}</p></div><div className="chat-preview"><div className="chat-photo"><img src="/assets/images/botanical-rosemary.webp" alt="" loading="lazy"/><span>AYURPARAM · EDUCATIONAL ASSISTANT</span></div><div className="chat-head"><span className="chat-avatar">ऋ</span><span><b>AyurParam</b><small>{t("chatSection")}</small></span><button className="chat-clear" onClick={() => { setChatMessages([]); setChatError(""); setLastChatQuestion(""); }}>{t("clearChat")}</button></div><div className="chat-body" aria-live="polite">{chatMessages.length === 0 && <><span className="chat-note">EDUCATIONAL QUESTIONS</span>{CHAT_STARTERS[language].map((starter) => <button className="chat-starter" key={starter} onClick={() => void sendChat(starter)} disabled={chatLoading}>{starter}</button>)}</>}{chatMessages.map((message) => (
         <article className={`chat-message ${message.role}`} key={message.id}>
           <span>{message.role === "user" ? (language === "हिंदी" ? "आप" : "You") : "AyurParam"}</span>
           <p>{message.text}</p>
@@ -546,11 +600,11 @@ export default function App() {
         }}
         placeholder={t("chatPlaceholder")}
         aria-label={t("chatPlaceholder")}
-        rows={2}
+        rows={4}
         maxLength={2000}
-      /><button disabled={chatLoading} aria-label={t("send")} type="submit">{chatLoading ? "…" : "↑"}</button></form><p className="chat-safety">{t("chatSafety")}</p></div><p className="safety-note">{t("chatSafety")}</p></section>
+      /><button disabled={chatLoading} aria-label={t("send")} type="submit">{chatLoading ? "…" : "↑"}</button></form></div><p className="safety-note">{t("chatSafety")}</p></section>
 
-    <section className="about-section" id="about"><div className="about-top"><div><span className="section-kicker">{t("about")}</span><h2>{t("natureContext")}<br/><em>{t("evidenceGuide")}</em></h2></div><p>{t("aboutCopy")}</p></div><div className="flow" aria-label={t("aboutCopy")}><span>{t("localWeather")}</span><i>→</i><span>{t("seasonal")}</span><i>→</i><span>{t("approvedSources")}</span><i>→</i><span>{t("explain")}</span><i>→</i><span>{t("safety")}</span></div><div className="responsibility"><span>{t("ruleEngine")} <b>{t("selects")}</b></span><span>{t("rag")} <b>{t("retrieves")}</b></span><span>{t("ai")} <b>{t("explains")}</b></span><span>{t("safetyValidates")} <b>{t("validates")}</b></span></div></section>
+    <section className="about-section" id="about"><div className="about-top"><div><span className="section-kicker">{t("about")}</span><h2>{t("natureContext")}<br/><em>{t("evidenceGuide")}</em></h2></div><p>{t("aboutCopy")}</p></div><div className="flow" aria-label={t("aboutCopy")}><span>{t("localWeather")}</span><i>→</i><span>{t("seasonal")}</span><i>→</i><span>{t("approvedSources")}</span><i>→</i><span>{t("explain")}</span><i>→</i><span>{t("safety")}</span></div></section>
     <footer className="footer"><a className="brand" href="#home"><span className="brand-mark">ऋ</span><span><b>RITU<span className="brand-dash">—</span>AI</b><small>SEASONAL INTELLIGENCE</small></span></a><div className="footer-disclaimer">{t("footerDisclaimer")}<br/><a href="/assets/images/SOURCES.md">{t("photoCredits")} ↗</a></div><span className="footer-credit">Weather × seasonal knowledge</span></footer>
   </main>;
 }
