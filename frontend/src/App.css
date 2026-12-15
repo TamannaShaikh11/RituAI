@@ -296,3 +296,38 @@
 @media(prefers-reduced-motion:reduce){
   .wisdom-section,.wisdom-card{scroll-behavior:auto;transition:none!important}
 }
+
+/* Season-specific educational copy inside the existing eight-stage panel. */
+.knowledge-section .framework{grid-template-columns:minmax(235px,.72fr) minmax(0,1.68fr)}
+.knowledge-section .framework-detail{min-width:0;padding:clamp(25px,3.5vw,42px)}
+.knowledge-section .knowledge-stage-type{display:inline-flex;margin:0 0 7px 12px;max-width:100%;white-space:normal;line-height:1.5;color:#e9d9b3;border-color:rgba(184,146,74,.42)}
+.knowledge-section .framework-detail>p{max-width:68ch;font-size:14px;line-height:1.8;color:#d1dbd1}
+.seasonal-stage-copy{max-width:72ch;margin-top:20px;padding-top:17px;border-top:1px solid rgba(184,146,74,.28)}
+.knowledge-section .seasonal-stage-paragraph{margin:0 0 16px;color:#f0eee4;font-size:15px;line-height:1.85;letter-spacing:.005em}
+.seasonal-stage-source{display:grid;gap:6px;margin-top:20px;padding:12px 14px;border-left:2px solid #b8924a;background:rgba(6,19,14,.38)}
+.seasonal-stage-source span{color:#dfc58c;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.seasonal-stage-source a{width:fit-content;max-width:100%;color:#e4e9e0;font-size:12px;line-height:1.6;text-underline-offset:3px;overflow-wrap:anywhere}
+.seasonal-stage-source a:hover{color:#fff1cb}
+.knowledge-section .seasonal-stage-disclaimer{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(157,181,168,.2);color:#bdcbbf;font-size:11px;line-height:1.7}
+.knowledge-section .framework-list button[role="tab"]:focus-visible{outline:2px solid #e4ca8e;outline-offset:-2px;position:relative;z-index:1}
+@media(max-width:760px){
+  .knowledge-section .framework{grid-template-columns:minmax(0,1fr)}
+  .knowledge-section .framework-list{display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:9px;scrollbar-width:thin;scrollbar-color:rgba(184,146,74,.55) rgba(9,25,18,.4)}
+  .knowledge-section .framework-list button{flex:0 0 min(76vw,210px);min-height:48px;border:1px solid rgba(184,146,74,.18);scroll-snap-align:start}
+  .knowledge-section .framework-list button:hover{padding-left:10px}
+  .knowledge-section .framework-detail{padding:24px 20px}
+  .knowledge-section .framework-detail>p{font-size:13px}
+  .knowledge-section .seasonal-stage-paragraph{font-size:14px;line-height:1.8}
+  .knowledge-section .knowledge-stage-type{margin:12px 0 0}
+}
+@media(min-width:761px) and (max-height:760px){
+  .hero{min-height:0;padding:clamp(22px,5vh,40px) max(6vw,40px);grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:20px}
+  .hero h1{font-size:clamp(38px,5.8vh,54px);line-height:1.02;margin:12px 0}
+  .hero-lede{font-size:12px;line-height:1.55}
+  .hero-actions{gap:17px;margin-top:16px}
+  .hero-disclaimer{margin-top:14px;font-size:9px}
+  .hero-artwork{min-height:0}
+  .chakra-stage{width:min(100%,clamp(220px,calc(100svh - 260px),360px))}
+  .weather-instrument{width:min(100%,360px);padding:8px 10px 6px}
+  .hero-artwork .hero-caption{font-size:11px;margin:-5px 3% 0 0}
+}

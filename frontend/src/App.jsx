@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError } from "./services/api.js";
 import { formatCalendarDate, getRituContext, RITUS } from "./data/rituCalendar.js";
+import seasonalContent, { SEASONAL_FUNCTIONS } from "./data/seasonalContent.js";
 import { languages, messages } from "./i18n.js";
 import RituChakraView from "./components/RituChakraView.jsx";
 import "./App.css";
@@ -181,6 +182,7 @@ export default function App() {
   const currentRitu = calendar.current;
   const activeRitu = RITUS.find((item) => item.name === selectedRitu) || currentRitu;
   const activeName = activeRitu.name;
+  const seasonalStage = seasonalContent[activeName]?.[SEASONAL_FUNCTIONS[stage]?.key];
   const weather = environmentData?.environment || {};
   const weatherMood = typeof weather.precipitation_mm === "number" ? (weather.precipitation_mm > 0 ? "rainy" : "clear") : "unknown";
   const metrics = [
@@ -190,7 +192,6 @@ export default function App() {
     { icon: "↗", title: language === "हिंदी" ? "हवा की गति" : "Wind speed", amount: numericValue(weather.wind_speed_kmh, " km/h"), key: "wind_speed_kmh" },
   ];
   const stageRecords = approvedRecordsForStage(knowledgeData, stage);
-  const knowledgeType = stage === 0 && environmentData ? KNOWLEDGE_TYPE_LABELS[language].observed : stage === 2 || stage === 7 ? KNOWLEDGE_TYPE_LABELS[language].system : stageRecords.length ? KNOWLEDGE_TYPE_LABELS[language].source : "";
 
   useEffect(() => {
     const update = () => setNavCondensed(window.scrollY > 40);
@@ -506,8 +507,8 @@ export default function App() {
       </div>
     </nav>
 
-    <section className="hero" id="home" ref={heroRef} onPointerMove={trackHeroPointer} onPointerLeave={resetHeroPointer}><img key={activeRitu.name} className="hero-photo" src={activeRitu.image} alt="" aria-hidden="true" fetchPriority="high" onError={(event) => { event.currentTarget.style.display = "none"; }}/><div className="hero-copy"><span className="eyebrow"><span className="eyebrow-dot"/> WEATHER · WISDOM · WELLBEING</span><h1>{t("hero")}</h1><p className="hero-lede">{t("heroDesc")}</p><div className="hero-actions"><button className="button button-light" onClick={detectLocation}>{t("detect")} <span>↗</span></button><a className="text-link" href="#ritus">{t("exploreRitus")} <span>↓</span></a></div><p className="hero-disclaimer">{t("educationalDisclaimer")}</p></div>
-      <div className="hero-artwork"><RituChakraView ritus={RITUS} activeRitu={activeRitu.name} pointerRef={heroPointerRef} weather={environmentData?.environment || null} environmentData={environmentData} metrics={metrics} dateLocale={dateLocale} t={t}/><div className="hero-caption"><span>{seasonalError ? t("seasonalUnavailable") : "PROJECT RITU"}</span><b>{seasonName(currentRitu)}</b><small>{startDates(currentRitu)}</small><span className="caption-divider"/><small>{seasonalData?.status === "prototype_data_pending_source_validation" ? "Calendar · mid-month configured" : t("seasonalPreview")}</small></div></div>
+    <section className="hero" id="home" ref={heroRef} onPointerMove={trackHeroPointer} onPointerLeave={resetHeroPointer}><img key={currentRitu.name} className="hero-photo" src={currentRitu.image} alt="" aria-hidden="true" fetchPriority="high" onError={(event) => { event.currentTarget.style.display = "none"; }}/><div className="hero-copy"><span className="eyebrow"><span className="eyebrow-dot"/> WEATHER · WISDOM · WELLBEING</span><h1>{t("hero")}</h1><p className="hero-lede">{t("heroDesc")}</p><div className="hero-actions"><button className="button button-light" onClick={detectLocation}>{t("detect")} <span>↗</span></button><a className="text-link" href="#ritus">{t("exploreRitus")} <span>↓</span></a></div><p className="hero-disclaimer">{t("educationalDisclaimer")}</p></div>
+      <div className="hero-artwork"><RituChakraView ritus={RITUS} activeRitu={currentRitu.name} pointerRef={heroPointerRef} weather={environmentData?.environment || null} environmentData={environmentData} metrics={metrics} dateLocale={dateLocale} t={t}/><div className="hero-caption"><span>{seasonalError ? t("seasonalUnavailable") : "PROJECT RITU"}</span><b>{seasonName(currentRitu)}</b><small>{startDates(currentRitu)}</small><span className="caption-divider"/><small>{seasonalData?.status === "prototype_data_pending_source_validation" ? "Calendar · mid-month configured" : t("seasonalPreview")}</small></div></div>
       <a className="scroll-cue" href="#ritus" aria-label={t("exploreRitus")}><span/>{t("exploreRitus")}</a>
     </section>
 
@@ -549,11 +550,16 @@ export default function App() {
             </div>
           </div>
         </div>
-        <div className="framework knowledge-enter"><div className="framework-list" role="tablist" aria-label={t("knowledgeSection")}>{messages[language].frameworkStages.map((name, index) => <button role="tab" aria-selected={stage === index} aria-controls="knowledge-stage-panel" className={stage === index ? "active" : ""} onClick={() => setStage(index)} key={STAGE_INDEX[index]}><span>0{index + 1}</span>{name}<span className="stage-arrow">↗</span></button>)}</div><div className="framework-detail" id="knowledge-stage-panel" role="tabpanel" aria-live="polite"><span className="section-kicker">{t("stage")} 0{stage + 1} / 08</span>{knowledgeType && <span className="knowledge-type-badge knowledge-stage-type">{knowledgeType}</span>}<h3>{messages[language].frameworkStages[stage]}</h3><p>{messages[language].stageDescriptions[stage]} {stage === 2 ? `${t("selectedSeason")}: ${seasonName(currentRitu)}.` : ""}</p>
-      {stage === 2 && <div className="stage-data"><b>{seasonName(currentRitu)}</b><p>{startDates(currentRitu)} · {t("transitionDate")}: {formatCalendarDate(calendar.upcomingTransition, dateLocale)}</p>{seasonalData?.status === "prototype_data_pending_source_validation" && <small>Backend prototype mapping: {seasonalData.ritu} · {seasonalData.status}. The configured midpoint calendar is used for current Ritu calculation.</small>}{seasonalError && <small>{t("seasonalUnavailable")}: {seasonalError}</small>}</div>}
+        <div className="framework knowledge-enter"><div className="framework-list" role="tablist" aria-label={t("knowledgeSection")}>{messages[language].frameworkStages.map((name, index) => <button role="tab" aria-selected={stage === index} aria-controls="knowledge-stage-panel" tabIndex={stage === index ? 0 : -1} className={stage === index ? "active" : ""} onClick={() => setStage(index)} onKeyDown={(event) => { let next = null; if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % messages[language].frameworkStages.length; if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index - 1 + messages[language].frameworkStages.length) % messages[language].frameworkStages.length; if (event.key === "Home") next = 0; if (event.key === "End") next = messages[language].frameworkStages.length - 1; if (next !== null) { event.preventDefault(); setStage(next); event.currentTarget.parentElement?.querySelectorAll('[role="tab"]')[next]?.focus(); } }} key={STAGE_INDEX[index]}><span>0{index + 1}</span>{name}<span className="stage-arrow">↗</span></button>)}</div><div className="framework-detail" id="knowledge-stage-panel" role="tabpanel" aria-live="polite"><span className="section-kicker">{t("stage")} 0{stage + 1} / 08</span><span className="knowledge-type-badge knowledge-stage-type">{t("seasonalEducation")}</span><h3>{messages[language].frameworkStages[stage]}</h3><p>{messages[language].stageDescriptions[stage]} {stage === 2 ? `${t("selectedSeason")}: ${seasonName(activeRitu)}.` : ""}</p>
+      <div className="seasonal-stage-copy" aria-label={`${seasonName(activeRitu)} · ${messages[language].frameworkStages[stage]}`}>
+        {seasonalStage?.paragraphs?.map((paragraph, index) => <p className="seasonal-stage-paragraph" key={`${activeName}-${stage}-${index}`}>{paragraph}</p>)}
+        {seasonalStage?.source && <div className="seasonal-stage-source"><span>{t("textualReference")}</span><a href={seasonalStage.source.url} target="_blank" rel="noreferrer">{seasonalStage.source.title} · {seasonalStage.source.reference}</a></div>}
+        <p className="seasonal-stage-disclaimer">{t("educationDisclaimer")}</p>
+      </div>
+      {stage === 2 && <div className="stage-data"><b>{seasonName(activeRitu)}</b><p>{startDates(activeRitu)} · {t("calendarNote")}</p>{seasonalData?.status === "prototype_data_pending_source_validation" && <small>Backend prototype mapping: {seasonalData.ritu} · {seasonalData.status}. The configured midpoint calendar is used for current Ritu calculation.</small>}{seasonalError && <small>{t("seasonalUnavailable")}: {seasonalError}</small>}</div>}
       {stage === 7 && <div className="stage-data"><b>{calendar.sandhi ? t("sandhiActive") : t("sandhiInactive")}</b><p>{t("previousRitu")}: {seasonName(calendar.sandhi?.previous || currentRitu)} · {t("upcomingRitu")}: {seasonName(calendar.sandhi?.upcoming || calendar.upcoming)}</p>{calendar.sandhi && <small>{t("transitionDate")}: {formatCalendarDate(calendar.sandhi.date, dateLocale)} · {t("dayOfWindow")}: {calendar.sandhi.dayNumber}/14</small>}</div>}
       </div></div>
-      <EvidenceRecords records={stageRecords} loading={knowledgeLoading} error={knowledgeError ? `${t("evidenceError")} ${knowledgeError}` : ""} t={t} sourceType={KNOWLEDGE_TYPE_LABELS[language].source}/>
+      {(knowledgeLoading || knowledgeError || stageRecords.length > 0) && <EvidenceRecords records={stageRecords} loading={knowledgeLoading} error={knowledgeError ? `${t("evidenceError")} ${knowledgeError}` : ""} t={t} sourceType={KNOWLEDGE_TYPE_LABELS[language].source}/>}
     </div></section>
 
     <EngravedDivider />

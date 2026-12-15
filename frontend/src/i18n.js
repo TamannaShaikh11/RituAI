@@ -33,8 +33,9 @@ const en = {
   comparisonUnavailable: "Environmental–seasonal comparison unavailable",
   comparisonMissing: "The current backend does not return a rule-engine comparison. No alignment label or health score is inferred.",
   notHealth: "NOT A HEALTH ASSESSMENT", knowledgeSection: "04 — AYURVEDIC KNOWLEDGE",
-  knowledgeTitle: "Knowledge with", sourcesView: "its sources in view.", frameworkIntro: "Explore the eight-stage framework using measured data and reviewed records where available.",
-  stage: "STAGE", noApprovedEvidence: "No approved source records are currently available.",
+  knowledgeTitle: "Knowledge with", sourcesView: "its sources in view.", frameworkIntro: "Explore general seasonal education across the six Ritus; reviewed source records remain separate.",
+  stage: "STAGE", seasonalEducation: "General seasonal education · not a personal assessment", textualReference: "Textual reference · not an approved RAG record", educationDisclaimer: "General educational context only. Not diagnosis or personal medical, dietary or treatment advice.",
+  noApprovedEvidence: "No approved source records are currently available.",
   noEvidence: "No reviewed source records are currently available for this topic.", checkingEvidence: "Checking source records…",
   evidenceError: "Evidence service unavailable. Retry the request.",
   recordSource: "Inspect source", recordUnavailable: "Source details unavailable", backendReviewed: "Reviewed by backend",
@@ -57,13 +58,13 @@ const en = {
   photoCredits: "Photograph credits", sourceStatus: "Source status", connection: "Backend connection",
   frameworkStages: ["Environmental context", "Guna interpretation", "Ritu context", "Classical Dosha dynamics", "Agni & Bala", "Ritucharya", "Ahara & Vihara", "Ritu Sandhi"],
   stageDescriptions: [
-    "Actual environmental measurements from the weather provider. Missing values remain unavailable.",
-    "Source-backed Guna interpretations appear only if the backend returns reviewed records for this Ritu.",
-    "The active seasonal context is calculated from the project's mid-month six-Ritu calendar.",
-    "General classical material is shown only when returned as a reviewed backend record. This is not an individual's Dosha assessment.",
-    "General educational records may be shown when reviewed evidence is available. This application does not measure an individual's Agni or Bala.",
-    "Seasonal lifestyle education appears only from reviewed records returned by the knowledge service.",
-    "Ahara and Vihara records are displayed separately when reviewed evidence is available. They are not personal recommendations.",
+    "Traditional seasonal setting; live measurements remain in the environmental panel.",
+    "A traditional vocabulary for describing seasonal qualities, separate from instrument readings.",
+    "The active Ritu follows the project's configured six-season, mid-month calendar.",
+    "Source-limited seasonal concepts only. No personal Dosha is inferred.",
+    "Traditional descriptions of Agni and Bala; this application does not measure either in a person.",
+    "Seasonal routine concepts are presented for education, not as individual instructions.",
+    "Traditional Ahara and Vihara themes are not individualized diet or lifestyle recommendations.",
     "The local calendar calculates the configured seven-day-before/seven-day-after window around mid-month transitions.",
   ],
 };
@@ -96,7 +97,7 @@ const hi = {
   unavailable: "उपलब्ध नहीं", calendarReference: "परियोजना कैलेंडर संदर्भ", comparisonUnavailable: "पर्यावरण–ऋतु तुलना उपलब्ध नहीं है",
   comparisonMissing: "बैकएंड नियम-आधारित तुलना नहीं देता। कोई स्वास्थ्य स्कोर या संरेखण लेबल नहीं निकाला गया है।",
   notHealth: "स्वास्थ्य आकलन नहीं", knowledgeSection: "04 — आयुर्वेदिक ज्ञान", knowledgeTitle: "स्रोतों सहित", sourcesView: "ज्ञान को समझें।",
-  frameworkIntro: "उपलब्ध माप और समीक्षित रिकॉर्ड से आठ चरणों को जानें।", stage: "चरण", noApprovedEvidence: "अभी कोई स्वीकृत स्रोत रिकॉर्ड उपलब्ध नहीं है।",
+  frameworkIntro: "छह ऋतुओं के सामान्य शैक्षिक संदर्भ को जानें; समीक्षित स्रोत रिकॉर्ड अलग दिखाए जाते हैं।", stage: "चरण", seasonalEducation: "सामान्य ऋतु-शिक्षा · व्यक्तिगत आकलन नहीं", textualReference: "पाठ-संदर्भ · स्वीकृत RAG रिकॉर्ड नहीं", educationDisclaimer: "केवल सामान्य शैक्षिक संदर्भ। निदान या व्यक्तिगत चिकित्सा, आहार अथवा उपचार सलाह नहीं।", noApprovedEvidence: "अभी कोई स्वीकृत स्रोत रिकॉर्ड उपलब्ध नहीं है।",
   noEvidence: "इस विषय के लिए समीक्षित स्रोत रिकॉर्ड उपलब्ध नहीं हैं।", checkingEvidence: "स्रोत रिकॉर्ड जाँचे जा रहे हैं…", evidenceError: "स्रोत सेवा उपलब्ध नहीं है। फिर कोशिश करें।",
   recordSource: "स्रोत देखें", recordUnavailable: "स्रोत विवरण उपलब्ध नहीं", backendReviewed: "बैकएंड द्वारा समीक्षित",
   draftRecord: "मसौदा — प्रमाणित स्रोत नहीं", pendingRecord: "समीक्षा बाकी — प्रमाणित स्रोत नहीं",
@@ -115,7 +116,7 @@ const hi = {
   ruleEngine: "कैलेंडर नियम", selects: "ऋतु तय करता है", rag: "RAG", retrieves: "स्रोत खोजता है", ai: "आयुर्पराम", explains: "समझाता है", safetyValidates: "सुरक्षा", validates: "जाँचता है",
   footerDisclaimer: "RITU-AI शैक्षिक मंच है। यह रोग का निदान, व्यक्तिगत दोष निर्धारण, दवा या उपचार की सलाह नहीं देता।", photoCredits: "तस्वीर श्रेय", sourceStatus: "स्रोत स्थिति", connection: "बैकएंड कनेक्शन",
   frameworkStages: ["पर्यावरण संदर्भ", "गुण व्याख्या", "ऋतु संदर्भ", "शास्त्रीय दोष गतिशीलता", "अग्नि और बल", "ऋतुचर्या", "आहार और विहार", "ऋतु संधि"],
-  stageDescriptions: ["मौसम सेवा से वास्तविक पर्यावरण माप। अनुपलब्ध माप को अनुपलब्ध दिखाया जाता है.", "गुण की स्रोत-आधारित व्याख्या तभी दिखती है जब समीक्षित रिकॉर्ड मिले।", "वर्तमान ऋतु परियोजना के मध्य-महीने वाले छह-ऋतु कैलेंडर से तय होती है।", "समीक्षित रिकॉर्ड मिलने पर सामान्य शास्त्रीय जानकारी दिखाई जाएगी। यह व्यक्ति के दोष का आकलन नहीं है।", "समीक्षित शैक्षिक रिकॉर्ड उपलब्ध होने पर दिखेंगे। ऐप व्यक्ति की अग्नि या बल नहीं मापता।", "ऋतुचर्या की जानकारी केवल समीक्षित रिकॉर्ड से दिखाई जाती है।", "आहार और विहार रिकॉर्ड अलग दिखेंगे। ये व्यक्तिगत सलाह नहीं हैं।", "स्थानीय कैलेंडर मध्य-महीने के बदलाव से सात दिन पहले और बाद की अवधि तय करता है।"],
+  stageDescriptions: ["पारंपरिक ऋतु-संदर्भ; वास्तविक माप पर्यावरण अनुभाग में अलग रहते हैं।", "ऋतु-गुणों की पारंपरिक शब्दावली, मौसम के यंत्र-पाठ से अलग।", "सक्रिय ऋतु परियोजना के निर्धारित छह-ऋतु मध्य-महीना कैलेंडर से तय होती है।", "केवल स्रोत-सीमित मौसमी अवधारणाएँ। व्यक्ति का दोष नहीं निकाला जाता।", "अग्नि और बल के पारंपरिक वर्णन; ऐप किसी व्यक्ति में इन्हें नहीं मापता।", "दिनचर्या के मौसमी विचार शैक्षिक हैं, व्यक्तिगत निर्देश नहीं।", "आहार-विहार के पारंपरिक विषय व्यक्तिगत आहार या जीवनशैली सलाह नहीं हैं।", "स्थानीय कैलेंडर निर्धारित बदलाव से सात दिन पहले और बाद की अवधि निकालता है।"],
 };
 
 const hinglish = {
@@ -147,7 +148,7 @@ const hinglish = {
   unavailable: "Unavailable", calendarReference: "Project calendar reference", comparisonUnavailable: "Environmental-season comparison unavailable",
   comparisonMissing: "Backend rule-engine comparison nahi deta. Alignment label ya health score infer nahi kiya.", notHealth: "HEALTH ASSESSMENT NAHI",
   knowledgeSection: "04 — AYURVEDIC KNOWLEDGE", knowledgeTitle: "Knowledge ke", sourcesView: "sources dekhein.",
-  frameworkIntro: "Available measured data aur reviewed records se eight-stage framework explore karein.", stage: "STAGE",
+  frameworkIntro: "Six Ritus ke general educational context ko explore karein; reviewed records alag dikhte hain.", stage: "STAGE", seasonalEducation: "General seasonal education · personal assessment nahi", textualReference: "Textual reference · approved RAG record nahi", educationDisclaimer: "Sirf general educational context. Diagnosis ya personal medical, diet, ya treatment advice nahi.",
   noApprovedEvidence: "Abhi koi approved source record available nahi hai.", noEvidence: "Is topic ke liye reviewed source records available nahi hain.",
   checkingEvidence: "Source records check ho rahe hain…", evidenceError: "Evidence service unavailable hai. Retry karein.",
   recordSource: "Source dekhein", recordUnavailable: "Source details unavailable", backendReviewed: "Backend reviewed",
@@ -167,7 +168,7 @@ const hinglish = {
   ruleEngine: "CALENDAR LOGIC", selects: "Ritu decide karta hai", rag: "RAG", retrieves: "retrieve karta hai", ai: "AYURPARAM", explains: "explain karta hai", safetyValidates: "SAFETY", validates: "validate karta hai",
   footerDisclaimer: "RITU-AI educational platform hai. Ye disease diagnose, personal Dosha determine, medicine ya treatment recommend nahi karta.", photoCredits: "Photo credits", sourceStatus: "Source status", connection: "Backend connection",
   frameworkStages: ["Environmental context", "Guna interpretation", "Ritu context", "Classical Dosha dynamics", "Agni & Bala", "Ritucharya", "Ahara & Vihara", "Ritu Sandhi"],
-  stageDescriptions: ["Weather provider se actual environmental measurements. Missing values unavailable hi dikhte hain.", "Guna interpretation tabhi jab backend reviewed records de.", "Current seasonal context project ke mid-month six-Ritu calendar se calculate hota hai.", "Reviewed backend record mile tabhi general classical material dikhaya jayega. Ye personal Dosha assessment nahi hai.", "Reviewed evidence available ho toh general education dikhegi. App individual Agni ya Bala measure nahi karta.", "Seasonal lifestyle education sirf reviewed records se dikhai jaati hai.", "Ahara aur Vihara records alag dikhte hain; ye personal recommendations nahi hain.", "Local calendar mid-month transitions ke around configured 7-day-before/after window calculate karta hai."],
+  stageDescriptions: ["Traditional seasonal context; live measurements environment section mein alag rehte hain.", "Seasonal qualities ki traditional vocabulary, actual readings se alag.", "Current Ritu project ke configured six-season, mid-month calendar se calculate hoti hai.", "Sirf source-bounded seasonal concepts. Personal Dosha infer nahi hota.", "Agni aur Bala ke traditional descriptions; app kisi individual mein inhe measure nahi karta.", "Seasonal routine ke concepts education ke liye hain, personal instructions nahi.", "Ahara aur Vihara ke traditional themes individual diet ya lifestyle recommendations nahi hain.", "Local calendar configured Ritu boundary ke 7 din pehle aur baad ka window calculate karta hai."],
 };
 
 export const messages = { English: en, हिंदी: hi, Hinglish: hinglish };
