@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError } from "./services/api.js";
 import { formatCalendarDate, getRituContext, RITUS } from "./data/rituCalendar.js";
 import { languages, messages } from "./i18n.js";
+import RituChakraView from "./components/RituChakraView.jsx";
 import "./App.css";
 
 const STAGE_CONCEPTS = [[], ["Guna"], [], ["Dosha"], ["Agni", "Bala"], ["Ritucharya"], ["Ahara", "Vihara"], []];
@@ -11,6 +12,12 @@ const CHAT_STARTERS = {
   Hinglish: ["Ritucharya kya hai?", "Ritu Sandhi ka kya matlab hai?", "RITU-AI local weather kaise use karta hai?"],
 };
 const STAGE_INDEX = ["Environmental context", "Guna interpretation", "Ritu context", "Classical Dosha dynamics", "Agni & Bala", "Ritucharya", "Ahara & Vihara", "Ritu Sandhi"];
+const SCRAMBLE_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzऋतुगुणआहारविहार";
+const KNOWLEDGE_TYPE_LABELS = {
+  English: { observed: "Observed fact", source: "Ayurvedic source knowledge", system: "System interpretation" },
+  हिंदी: { observed: "मापा गया तथ्य", source: "आयुर्वेदिक स्रोत ज्ञान", system: "प्रणाली की व्याख्या" },
+  Hinglish: { observed: "Observed fact", source: "Ayurvedic source knowledge", system: "System interpretation" },
+};
 const numericValue = (value, suffix = "") => typeof value === "number" && Number.isFinite(value) ? `${value}${suffix}` : "Unavailable";
 const localDateLocale = { English: "en-IN", हिंदी: "hi-IN", Hinglish: "en-IN" };
 const safeLanguage = (value) => languages.includes(value) ? value : "English";
@@ -21,27 +28,56 @@ function approvedRecordsForStage(records, stage) {
   return records.filter((record) => record.validation_status === "reviewed" && wanted.includes(record.concept));
 }
 
-function EvidenceRecords({ records, loading, error, t }) {
+function KnowledgeRecordCard({ record, index, t, sourceType }) {
+  const [sourceOpen, setSourceOpen] = useState(false);
+  const source = record.source || {};
+  const sourceId = `knowledge-source-${record.id || index}`;
+  const citationFields = [
+    ["Source", source.text || t("recordUnavailable")],
+    ["Section", source.section || t("recordUnavailable")],
+    ["Verse", source.verse || t("recordUnavailable")],
+    ["Edition / translation", source.edition_or_translation || t("recordUnavailable")],
+    ...(source.translator ? [["Translator", source.translator]] : []),
+    ...(source.publisher ? [["Publisher", source.publisher]] : []),
+  ];
+  return <article className={`record knowledge-card knowledge-enter ${sourceOpen ? "source-open" : ""}`} data-knowledge-index={index} style={{ "--knowledge-stagger": `${Math.min(index * 60, 240)}ms` }}>
+    <div className="knowledge-card-copy">
+      <div className="knowledge-card-topline"><span className="record-label">{t("backendReviewed")} · {record.concept || t("unavailable")}</span><span className="knowledge-type-badge">{sourceType}</span></div>
+      <h4 className="knowledge-card-title knowledge-scramble" aria-label={record.concept || t("seasonalContext")} data-text={record.concept || t("seasonalContext")}><span aria-hidden="true">{record.concept || t("seasonalContext")}</span></h4>
+      <p>{record.content}</p>
+      {record.interpretation_notes && <small className="record-note">{record.interpretation_notes}</small>}
+      <p className="knowledge-citation-line"><b>Source record</b> · {citationFields.map(([label, value]) => `${label}: ${value}`).join(" · ")}</p>
+      {source.source_url && /^https?:\/\//i.test(source.source_url) && <p className="knowledge-citation-url"><a href={source.source_url} target="_blank" rel="noreferrer">{source.source_url}</a></p>}
+      <div className="knowledge-source-actions">
+        <button className="knowledge-source-toggle knowledge-magnetic" type="button" aria-label={t("recordSource")} aria-expanded={sourceOpen} aria-controls={sourceId} onClick={() => setSourceOpen((open) => !open)}>
+          {t("recordSource")} <span aria-hidden="true">⌕</span>
+        </button>
+              {record.source && <details className="knowledge-source-details" id={sourceId}><summary>{t("recordSource")}</summary><div className="source-details">
+          {record.source.text && <p><b>Source</b> · {record.source.text}</p>}
+          {record.source.section && <p><b>Section</b> · {record.source.section}</p>}
+          {record.source.verse && <p><b>Verse</b> · {record.source.verse}</p>}
+          {record.source.edition_or_translation && <p><b>Edition / translation</b> · {record.source.edition_or_translation}</p>}
+          {record.source.translator && <p><b>Translator</b> · {record.source.translator}</p>}
+          {record.source.publisher && <p><b>Publisher</b> · {record.source.publisher}</p>}
+          {record.source.source_url && /^https?:\/\//i.test(record.source.source_url) && <p><a href={record.source.source_url} target="_blank" rel="noreferrer">{record.source.source_url}</a></p>}
+        </div></details>}
+      </div>
+    </div>
+    <div className="knowledge-card-xray" aria-hidden="true">
+      <span className="knowledge-xray-kicker">{t("recordSource")}</span>
+      <div className="knowledge-xray-grid">{citationFields.map(([label, value]) => <p key={label}><b>{label}</b><span>{value}</span></p>)}{source.translator && <p><b>Translator</b><span>{source.translator}</span></p>}{source.publisher && <p><b>Publisher</b><span>{source.publisher}</span></p>}{source.source_url && /^https?:\/\//i.test(source.source_url) && <p><b>Source URL</b><span>{source.source_url}</span></p>}</div>
+    </div>
+  </article>;
+}
+
+function EvidenceRecords({ records, loading, error, t, sourceType }) {
   const reviewed = records.filter((record) => record.validation_status === "reviewed");
   const excluded = records.length - reviewed.length;
-  return <div className="records">
+  return <div className="records knowledge-enter">
     <div className="records-head"><span className="section-kicker">{t("sourceStatus")}</span><span className="evidence-tag">{reviewed.length ? t("backendReviewed") : t("unavailable")}</span></div>
     {loading ? <p className="record-empty" role="status">{t("checkingEvidence")}</p>
       : error ? <p className="record-empty" role="alert">{error}</p>
-        : reviewed.length ? reviewed.map((record) => <article className="record" key={record.id}>
-          <div><span className="record-label">{t("backendReviewed")} · {record.concept || t("unavailable")}</span><h4>{record.concept || t("seasonalContext")}</h4><p>{record.content}</p>
-            {record.interpretation_notes && <small className="record-note">{record.interpretation_notes}</small>}
-          </div>
-          {record.source && <details><summary>{t("recordSource")}</summary><div className="source-details">
-            {record.source.text && <p><b>Source</b> · {record.source.text}</p>}
-            {record.source.section && <p><b>Section</b> · {record.source.section}</p>}
-            {record.source.verse && <p><b>Verse</b> · {record.source.verse}</p>}
-            {record.source.edition_or_translation && <p><b>Edition / translation</b> · {record.source.edition_or_translation}</p>}
-            {record.source.translator && <p><b>Translator</b> · {record.source.translator}</p>}
-            {record.source.publisher && <p><b>Publisher</b> · {record.source.publisher}</p>}
-            {record.source.source_url && /^https?:\/\//i.test(record.source.source_url) && <p><a href={record.source.source_url} target="_blank" rel="noreferrer">{record.source.source_url}</a></p>}
-          </div></details>}
-        </article>)
+        : reviewed.length ? reviewed.map((record, index) => <KnowledgeRecordCard record={record} index={index} t={t} sourceType={sourceType} key={record.id || `${record.concept || "record"}-${index}`} />)
           : <p className="record-empty">{t("noEvidence")}{excluded > 0 ? ` ${excluded} unreviewed record(s) hidden.` : ""}</p>}
   </div>;
 }
@@ -53,7 +89,18 @@ function ChatEvidence({ evidence, t }) {
   return <div className="chat-evidence">{safe.map((item, index) => <details key={item.evidence_id || index}><summary>{item.source_name || item.evidence_id || t("recordSource")}</summary><p>{[item.section, item.chapter, item.verse, item.edition, item.translator].filter(Boolean).join(" · ")}</p>{item.source_url && /^https?:\/\//i.test(item.source_url) && <a href={item.source_url} target="_blank" rel="noreferrer">{item.source_url}</a>}</details>)}</div>;
 }
 
+function EngravedDivider() {
+  return <div className="engraved-divider" aria-hidden="true">
+    <svg viewBox="0 0 144 28" focusable="false">
+      <path d="M4 14h43M97 14h43M47 14c10 0 13-9 25-9s15 9 25 9M47 14c10 0 13 9 25 9s15-9 25-9" />
+      <path d="M65 14c-8-6-8-10-2-10 5 0 8 5 9 10m7 0c8-6 8-10 2-10-5 0-8 5-9 10M65 14c-8 6-8 10-2 10 5 0 8-5 9-10m7 0c8 6 8 10 2 10-5 0-8-5-9-10" />
+      <circle cx="72" cy="14" r="2" />
+    </svg>
+  </div>;
+}
+
 export default function App() {
+  const [navCondensed, setNavCondensed] = useState(() => window.scrollY > 40);
   const [language, setLanguage] = useState(() => {
     try { return safeLanguage(localStorage.getItem("ritu-language") || "English"); } catch { return "English"; }
   });
@@ -81,6 +128,9 @@ export default function App() {
   const chatLock = useRef(false);
   const chatEndRef = useRef(null);
   const heroRef = useRef(null);
+  const heroPointerRef = useRef({ x: 0, y: 0 });
+  const mainRef = useRef(null);
+  const knowledgeSectionRef = useRef(null);
 
   const t = (key) => messages[language][key] ?? messages.English[key] ?? key;
   const dateLocale = localDateLocale[language] || "en-IN";
@@ -97,6 +147,178 @@ export default function App() {
     { icon: "↗", title: language === "हिंदी" ? "हवा की गति" : "Wind speed", amount: numericValue(weather.wind_speed_kmh, " km/h"), key: "wind_speed_kmh" },
   ];
   const stageRecords = approvedRecordsForStage(knowledgeData, stage);
+  const knowledgeType = stage === 0 && environmentData ? KNOWLEDGE_TYPE_LABELS[language].observed : stage === 2 || stage === 7 ? KNOWLEDGE_TYPE_LABELS[language].system : stageRecords.length ? KNOWLEDGE_TYPE_LABELS[language].source : "";
+
+  useEffect(() => {
+    const update = () => setNavCondensed(window.scrollY > 40);
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem("ritu-intro-seen") !== "1") {
+        window.sessionStorage.setItem("ritu-intro-seen", "1");
+        mainRef.current?.classList.add("intro-once");
+      }
+    } catch { /* The page remains interactive when session storage is unavailable. */ }
+  }, []);
+
+  useEffect(() => {
+    const section = knowledgeSectionRef.current;
+    if (!section) return undefined;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const noHover = window.matchMedia("(hover: none)");
+    let frame = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    let pointerTarget = null;
+    let magneticTarget = null;
+    let pointerActive = false;
+    const scrambles = new Map();
+    const cards = () => section.querySelectorAll(".knowledge-card");
+    const setDisplayedText = (node, value) => {
+      const text = node.firstElementChild || node;
+      text.textContent = value;
+    };
+    const scheduleFrame = () => { if (!frame) frame = requestAnimationFrame(animateFrame); };
+    function animateFrame(now) {
+      frame = 0;
+      cards().forEach((card) => {
+        if (!pointerActive) { card.classList.remove("is-lens-active", "has-spotlight"); return; }
+        const bounds = card.getBoundingClientRect();
+        const x = pointerX - bounds.left;
+        const y = pointerY - bounds.top;
+        const nx = Math.max(-1, Math.min(1, x / Math.max(bounds.width, 1) - 0.5));
+        const ny = Math.max(-1, Math.min(1, y / Math.max(bounds.height, 1) - 0.5));
+        card.style.setProperty("--mx", `${x}px`);
+        card.style.setProperty("--my", `${y}px`);
+        card.style.setProperty("--rx", `${-ny * 6}deg`);
+        card.style.setProperty("--ry", `${nx * 6}deg`);
+        card.classList.toggle("is-lens-active", card === pointerTarget);
+        card.classList.add("has-spotlight");
+      });
+      if (magneticTarget) {
+        const bounds = magneticTarget.getBoundingClientRect();
+        const dx = pointerX - (bounds.left + bounds.width / 2);
+        const dy = pointerY - (bounds.top + bounds.height / 2);
+        const distance = Math.hypot(dx, dy);
+        const strength = distance > 0 && distance < 80 ? Math.min(8, (80 - distance) / 10) / distance : 0;
+        magneticTarget.style.setProperty("--mag-x", `${dx * strength}px`);
+        magneticTarget.style.setProperty("--mag-y", `${dy * strength}px`);
+      }
+      scrambles.forEach((entry, node) => {
+        const progress = Math.min(1, (now - entry.started) / 600);
+        const resolved = Math.floor(progress * entry.characters.length);
+        const display = entry.characters.map((character, index) => {
+          if (index < resolved || /\s|[.,:;!?·—–]/u.test(character)) return character;
+          const offset = (Math.floor(now / 37) + index * 11) % SCRAMBLE_CHARACTERS.length;
+          return SCRAMBLE_CHARACTERS[offset];
+        }).join("");
+        setDisplayedText(node, display);
+        if (progress >= 1) { setDisplayedText(node, entry.original); scrambles.delete(node); }
+      });
+      if (scrambles.size) scheduleFrame();
+    }
+    const clearPointer = () => {
+      pointerActive = false;
+      pointerTarget = null;
+      if (magneticTarget) {
+        magneticTarget.style.setProperty("--mag-x", "0px");
+        magneticTarget.style.setProperty("--mag-y", "0px");
+      }
+      magneticTarget = null;
+      cards().forEach((card) => card.classList.remove("is-lens-active", "has-spotlight"));
+    };
+    const handlePointerMove = (event) => {
+      if (reducedMotion.matches || noHover.matches || event.pointerType !== "mouse" || !(event.target instanceof Element)) return;
+      event.stopPropagation();
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      pointerTarget = event.target.closest(".knowledge-card");
+      pointerActive = true;
+      const nextMagnetic = event.target.closest(".knowledge-magnetic");
+      if (magneticTarget && magneticTarget !== nextMagnetic) {
+        magneticTarget.style.setProperty("--mag-x", "0px");
+        magneticTarget.style.setProperty("--mag-y", "0px");
+      }
+      magneticTarget = nextMagnetic;
+      scheduleFrame();
+    };
+    const findScramble = (target) => target instanceof Element ? target.closest("[data-text]") || target.querySelector("[data-text]") : null;
+    const startScramble = (event) => {
+      if (reducedMotion.matches || (event.type.startsWith("pointer") && noHover.matches)) return;
+      const heading = event.target instanceof Element ? event.target.closest(".knowledge-title") : null;
+      const nodes = heading && !event.target.closest("[data-text]") ? heading.querySelectorAll("[data-text]") : [findScramble(event.target)];
+      let started = false;
+      nodes.forEach((node) => {
+        if (!node || scrambles.has(node)) return;
+        const original = node.dataset.text || "";
+        if (!original) return;
+        scrambles.set(node, { original, characters: Array.from(original), started: performance.now() });
+        started = true;
+      });
+      if (!started) return;
+      scheduleFrame();
+    };
+    const stopScramble = (event) => {
+      const heading = event.target instanceof Element ? event.target.closest(".knowledge-title") : null;
+      if (heading && !(event.relatedTarget instanceof Node && heading.contains(event.relatedTarget))) {
+        heading.querySelectorAll("[data-text]").forEach((node) => {
+          const entry = scrambles.get(node);
+          if (entry) { setDisplayedText(node, entry.original); scrambles.delete(node); }
+        });
+        return;
+      }
+      const node = findScramble(event.target);
+      if (!node || (event.relatedTarget instanceof Node && node.contains(event.relatedTarget))) return;
+      const entry = scrambles.get(node);
+      if (entry) { setDisplayedText(node, entry.original); scrambles.delete(node); }
+    };
+    if (!reducedMotion.matches) {
+      section.addEventListener("pointermove", handlePointerMove, { passive: true });
+      section.addEventListener("pointerleave", clearPointer);
+      if (!noHover.matches) {
+        section.addEventListener("pointerover", startScramble);
+        section.addEventListener("pointerout", stopScramble);
+      }
+    }
+    section.addEventListener("focusin", startScramble);
+    section.addEventListener("focusout", stopScramble);
+    return () => {
+      section.removeEventListener("pointermove", handlePointerMove);
+      section.removeEventListener("pointerleave", clearPointer);
+      section.removeEventListener("pointerover", startScramble);
+      section.removeEventListener("pointerout", stopScramble);
+      section.removeEventListener("focusin", startScramble);
+      section.removeEventListener("focusout", stopScramble);
+      scrambles.forEach((entry, node) => setDisplayedText(node, entry.original));
+      scrambles.clear();
+      cancelAnimationFrame(frame);
+      clearPointer();
+    };
+  }, []);
+
+  useEffect(() => {
+    const section = knowledgeSectionRef.current;
+    if (!section) return undefined;
+    const targets = () => section.querySelectorAll(".knowledge-enter:not(.is-entered)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !("IntersectionObserver" in window)) {
+      section.querySelectorAll(".knowledge-enter").forEach((target) => target.classList.add("is-entered"));
+      return undefined;
+    }
+    section.classList.add("knowledge-observing");
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) { entry.target.classList.add("is-entered"); observer.unobserve(entry.target); }
+    }), { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+    const observe = () => targets().forEach((target) => observer.observe(target));
+    observe();
+    const records = section.querySelector(".records");
+    const mutationObserver = records ? new MutationObserver(observe) : null;
+    mutationObserver?.observe(records, { childList: true, subtree: true });
+    return () => { observer.disconnect(); mutationObserver?.disconnect(); section.classList.remove("knowledge-observing"); };
+  }, []);
 
   useEffect(() => {
     try { localStorage.setItem("ritu-language", language); } catch { /* Language still works for this session. */ }
@@ -203,12 +425,38 @@ export default function App() {
     void sendChat(chatInput);
   }
 
+  function trackHeroPointer(event) {
+    if (event.pointerType !== "mouse") return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    heroPointerRef.current.x = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width - 0.5) * 2));
+    heroPointerRef.current.y = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2));
+  }
+
+  function resetHeroPointer() {
+    heroPointerRef.current.x = 0;
+    heroPointerRef.current.y = 0;
+  }
+
+  function trackDepthPointer(event) {
+    if (event.pointerType !== "mouse" || !(event.target instanceof Element)) return;
+    if (event.target.closest(".knowledge-section")) return;
+    const card = event.target.closest(".comparison-side, .metric, .stage-data, .record, .records, .source-state, .chat-preview, .sandhi-detail, .selected-season, .ritu-card");
+    if (!card) return;
+    const bounds = card.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+    const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+    card.style.setProperty("--pointer-x", `${x * 100}%`);
+    card.style.setProperty("--pointer-y", `${y * 100}%`);
+    card.style.setProperty("--tilt-x", `${(0.5 - y) * 8}deg`);
+    card.style.setProperty("--tilt-y", `${(x - 0.5) * 8}deg`);
+  }
+
   const seasonName = (item) => language === "हिंदी" ? `${item.sanskrit} · ${item.name}` : item.name;
   const startDates = (item) => item.dates;
 
-  return <main className={`site theme-${activeRitu.tone} weather-${weatherMood}`}>
+  return <main ref={mainRef} className={`site theme-${activeRitu.tone} weather-${weatherMood}`} onPointerMove={trackDepthPointer}>
     <div className="ambient" aria-hidden="true"><i/><i/><i/><i/><i/></div>
-    <nav className="nav"><a className="brand" href="#home" aria-label="RITU-AI home"><span className="brand-mark">ऋ</span><span><b>RITU<span className="brand-dash">—</span>AI</b><small>SEASONAL INTELLIGENCE</small></span></a>
+    <nav className={`nav${navCondensed ? " is-condensed" : ""}`}><a className="brand" href="#home" aria-label="RITU-AI home"><span className="brand-mark">ऋ</span><span><b>RITU<span className="brand-dash">—</span>AI</b><small>SEASONAL INTELLIGENCE</small></span></a>
       <button className="menu-toggle" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>☰</button>
       <div className={`nav-links ${menuOpen ? "open" : ""}`}>
         {[t("navSeason"), t("navWeather"), t("navKnowledge"), t("navAbout")].map((item, i) => <a key={i} href={["#ritus", "#weather", "#knowledge", "#about"][i]} onClick={() => setMenuOpen(false)}>{item}</a>)}
@@ -217,8 +465,8 @@ export default function App() {
       </div>
     </nav>
 
-    <section className="hero" id="home" ref={heroRef}><img key={activeRitu.name} className="hero-photo" src={activeRitu.image} alt="" aria-hidden="true" fetchPriority="high" onError={(event) => { event.currentTarget.style.display = "none"; }}/><div className="hero-copy"><span className="eyebrow"><span className="eyebrow-dot"/> WEATHER · WISDOM · WELLBEING</span><h1>{t("hero")}</h1><p className="hero-lede">{t("heroDesc")}</p><div className="hero-actions"><button className="button button-light" onClick={detectLocation}>{t("detect")} <span>↗</span></button><a className="text-link" href="#ritus">{t("exploreRitus")} <span>↓</span></a></div><p className="hero-disclaimer">{t("educationalDisclaimer")}</p></div>
-      <div className="hero-caption"><span>{seasonalError ? t("seasonalUnavailable") : "PROJECT RITU"}</span><b>{seasonName(currentRitu)}</b><small>{startDates(currentRitu)}</small><span className="caption-divider"/><small>{seasonalData?.status === "prototype_data_pending_source_validation" ? "Calendar · mid-month configured" : t("seasonalPreview")}</small></div>
+    <section className="hero" id="home" ref={heroRef} onPointerMove={trackHeroPointer} onPointerLeave={resetHeroPointer}><img key={activeRitu.name} className="hero-photo" src={activeRitu.image} alt="" aria-hidden="true" fetchPriority="high" onError={(event) => { event.currentTarget.style.display = "none"; }}/><div className="hero-copy"><span className="eyebrow"><span className="eyebrow-dot"/> WEATHER · WISDOM · WELLBEING</span><h1>{t("hero")}</h1><p className="hero-lede">{t("heroDesc")}</p><div className="hero-actions"><button className="button button-light" onClick={detectLocation}>{t("detect")} <span>↗</span></button><a className="text-link" href="#ritus">{t("exploreRitus")} <span>↓</span></a></div><p className="hero-disclaimer">{t("educationalDisclaimer")}</p></div>
+      <div className="hero-artwork"><RituChakraView ritus={RITUS} activeRitu={activeRitu.name} pointerRef={heroPointerRef} weather={environmentData?.environment || null} environmentData={environmentData} metrics={metrics} dateLocale={dateLocale} t={t}/><div className="hero-caption"><span>{seasonalError ? t("seasonalUnavailable") : "PROJECT RITU"}</span><b>{seasonName(currentRitu)}</b><small>{startDates(currentRitu)}</small><span className="caption-divider"/><small>{seasonalData?.status === "prototype_data_pending_source_validation" ? "Calendar · mid-month configured" : t("seasonalPreview")}</small></div></div>
       <a className="scroll-cue" href="#ritus" aria-label={t("exploreRitus")}><span/>{t("exploreRitus")}</a>
     </section>
 
@@ -239,17 +487,45 @@ export default function App() {
       {environmentData && <><div className={`weather-grid weather-grid-${weatherMood}`}>{metrics.map((metric) => <article className="metric" key={metric.key}><span className="metric-icon">{metric.icon}</span><span className="metric-name">{metric.title}</span><strong>{metric.amount}</strong><small>{t("observation")}</small></article>)}</div><div className="data-line"><span>{t("observedFacts")}</span><span>{t("provider")} · {environmentData.provider || t("unavailable")}</span><span>{t("observedAt")} · {environmentData.observed_at ? new Date(environmentData.observed_at).toLocaleString(dateLocale) : t("unavailable")}</span><span>Retrieved · {environmentData.retrieved_at ? new Date(environmentData.retrieved_at).toLocaleString(dateLocale) : t("unavailable")}</span></div><div className="data-line"><span>Location</span><span>{environmentData.location?.latitude?.toFixed?.(4) ?? coordinates?.latitude.toFixed(4)}, {environmentData.location?.longitude?.toFixed?.(4) ?? coordinates?.longitude.toFixed(4)}</span><span>Ritu · {seasonName(currentRitu)}</span></div><div className="notice baseline-notice"><span>↗</span><p><b>{t("historicalRef")}</b><br/>{t("noBaseline")}</p></div></>}
     </div></section>
 
+    <EngravedDivider />
     <section className="section alignment-section"><div className="section-head"><div><span className="section-kicker">{t("envSeason")}</span><h2>{t("twoContexts")}</h2><p className="section-sub">{t("compareHelp")}</p></div></div><div className="comparison"><div className="comparison-side"><span className="comparison-icon">◉</span><span className="comparison-label">{t("observedFacts")}</span><h3>{environmentData ? t("localWeather") : t("awaitingLocation")}</h3><p>{environmentData ? `${environmentData.provider || t("unavailable")} · ${environmentData.observed_at || t("unavailable")}` : t("detectForReadings")}</p><div className="mini-values">{metrics.map((metric) => <span key={metric.key}><b>{metric.amount}</b>{metric.title}</span>)}</div></div><div className="comparison-center"><span>↔</span><small>{t("comparisonUnavailable")}</small></div><div className="comparison-side season-side"><span className="comparison-icon">✳</span><span className="comparison-label">{t("seasonalContext")}</span><h3>{seasonName(currentRitu)}</h3><p>{startDates(currentRitu)}</p><div className="season-data"><span><b>Calendar</b>{t("midMonthLabel") || "Mid-month boundaries"}</span></div></div></div><div className="comparison-result"><span className="result-mark">i</span><div><b>{t("comparisonUnavailable")}</b><p>{t("comparisonMissing")}</p></div><span className="not-health">{t("notHealth")}</span></div></section>
 
-    <section className="knowledge-section" id="knowledge"><div className="knowledge-inner"><div className="section-head light-head"><div><span className="section-kicker">{t("knowledgeSection")}</span><h2>{t("knowledgeTitle")}<br/><em>{t("sourcesView")}</em></h2><p className="section-sub">{t("frameworkIntro")}</p></div><span className="knowledge-orbit">ऋ</span></div><div className="framework"><div className="framework-list" role="tablist" aria-label={t("knowledgeSection")}>{messages[language].frameworkStages.map((name, index) => <button role="tab" aria-selected={stage === index} className={stage === index ? "active" : ""} onClick={() => setStage(index)} key={STAGE_INDEX[index]}><span>0{index + 1}</span>{name}<span className="stage-arrow">↗</span></button>)}</div><div className="framework-detail" role="tabpanel" aria-live="polite"><span className="section-kicker">{t("stage")} 0{stage + 1} / 08</span><h3>{messages[language].frameworkStages[stage]}</h3><p>{messages[language].stageDescriptions[stage]} {stage === 2 ? `${t("selectedSeason")}: ${seasonName(currentRitu)}.` : ""}</p>
+    <EngravedDivider />
+    <section className={`knowledge-section knowledge-theme-${activeRitu.tone}`} id="knowledge" ref={knowledgeSectionRef}>
+      <div className="knowledge-atmosphere" aria-hidden="true"><div className="knowledge-mandala"/><i/><i/><i/><i/><i/><i/></div>
+      <div className="knowledge-inner">
+        <div className="section-head light-head knowledge-heading reveal">
+          <div><span className="section-kicker">{t("knowledgeSection")}</span>
+            <h2 className="knowledge-title" aria-label={`${t("knowledgeTitle")} ${t("sourcesView")}`}>
+              <span className="knowledge-scramble" aria-hidden="true" data-text={t("knowledgeTitle")}><span>{t("knowledgeTitle")}</span></span><br/>
+              <em className="knowledge-scramble" aria-hidden="true" data-text={t("sourcesView")}><span>{t("sourcesView")}</span></em>
+            </h2>
+            <p className="section-sub">{t("frameworkIntro")}</p>
+          </div><span className="knowledge-orbit">ऋ</span>
+        </div>
+          <div className="knowledge-season-panel knowledge-enter">
+          <span className="knowledge-season-kicker">{t("selectedSeason")}</span>
+          <svg className="knowledge-filter-defs" aria-hidden="true" focusable="false"><defs><filter id="ritu-knowledge-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="soft"/><feColorMatrix in="soft" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 18 -7" result="goo"/><feComposite in="SourceGraphic" in2="goo" operator="atop"/></filter></defs></svg>
+          <div className="knowledge-season-selector" style={{ "--season-offset": `calc(${Math.max(0, RITUS.findIndex((ritu) => ritu.name === activeName)) * 100}% + ${Math.max(0, RITUS.findIndex((ritu) => ritu.name === activeName)) * 4}px)` }}>
+            <span className="knowledge-season-blob" aria-hidden="true"/>
+            <div className="knowledge-season-tabs" role="group" aria-label={t("exploreRitus")}>
+              {RITUS.map((ritu) => <button type="button" className={`knowledge-season-tab knowledge-magnetic ${activeName === ritu.name ? "is-active" : ""}`} key={ritu.name} aria-label={`${seasonName(ritu)} · ${ritu.sanskrit}`} aria-pressed={activeName === ritu.name} onClick={() => setSelectedRitu(ritu.name)}>
+                <span className="knowledge-season-name knowledge-scramble" aria-hidden="true" data-text={language === "हिंदी" ? ritu.sanskrit : ritu.name}><span>{language === "हिंदी" ? ritu.sanskrit : ritu.name}</span></span>
+                <span className="knowledge-season-sanskrit knowledge-scramble" aria-hidden="true" lang="sa" data-text={ritu.sanskrit}><span>{ritu.sanskrit}</span></span>
+              </button>)}
+            </div>
+          </div>
+        </div>
+        <div className="framework knowledge-enter"><div className="framework-list" role="tablist" aria-label={t("knowledgeSection")}>{messages[language].frameworkStages.map((name, index) => <button role="tab" aria-selected={stage === index} aria-controls="knowledge-stage-panel" className={stage === index ? "active" : ""} onClick={() => setStage(index)} key={STAGE_INDEX[index]}><span>0{index + 1}</span>{name}<span className="stage-arrow">↗</span></button>)}</div><div className="framework-detail" id="knowledge-stage-panel" role="tabpanel" aria-live="polite"><span className="section-kicker">{t("stage")} 0{stage + 1} / 08</span>{knowledgeType && <span className="knowledge-type-badge knowledge-stage-type">{knowledgeType}</span>}<h3>{messages[language].frameworkStages[stage]}</h3><p>{messages[language].stageDescriptions[stage]} {stage === 2 ? `${t("selectedSeason")}: ${seasonName(currentRitu)}.` : ""}</p>
       {stage === 0 && <div className="stage-data"><div className="stage-data-head"><b>{environmentData ? t("observedFacts") : t("currentEnvUnavailable")}</b>{environmentData && <button className="quiet-button" onClick={refreshWeather} disabled={environmentLoading}>{t("refresh")}</button>}</div><div className="mini-values stage-values">{metrics.map((metric) => <span key={metric.key}><b>{metric.amount}</b>{metric.title}</span>)}</div>{environmentData && <small>{t("provider")}: {environmentData.provider || t("unavailable")} · {t("observedAt")}: {environmentData.observed_at || t("unavailable")}</small>}</div>}
       {stage === 2 && <div className="stage-data"><b>{seasonName(currentRitu)}</b><p>{startDates(currentRitu)} · {t("transitionDate")}: {formatCalendarDate(calendar.upcomingTransition, dateLocale)}</p>{seasonalData?.status === "prototype_data_pending_source_validation" && <small>Backend prototype mapping: {seasonalData.ritu} · {seasonalData.status}. The configured midpoint calendar is used for current Ritu calculation.</small>}{seasonalError && <small>{t("seasonalUnavailable")}: {seasonalError}</small>}</div>}
       {stage === 7 && <div className="stage-data"><b>{calendar.sandhi ? t("sandhiActive") : t("sandhiInactive")}</b><p>{t("previousRitu")}: {seasonName(calendar.sandhi?.previous || currentRitu)} · {t("upcomingRitu")}: {seasonName(calendar.sandhi?.upcoming || calendar.upcoming)}</p>{calendar.sandhi && <small>{t("transitionDate")}: {formatCalendarDate(calendar.sandhi.date, dateLocale)} · {t("dayOfWindow")}: {calendar.sandhi.dayNumber}/14</small>}</div>}
       <div className="source-state"><span>◈</span><div><b>{knowledgeLoading ? t("checkingEvidence") : stageRecords.length ? t("backendReviewed") : t("noApprovedEvidence")}</b><small>{knowledgeError || (stageRecords.length ? `${stageRecords.length} reviewed record(s) for ${activeName}.` : t("noEvidence"))}</small></div></div>
       </div></div>
-      <EvidenceRecords records={stageRecords} loading={knowledgeLoading} error={knowledgeError ? `${t("evidenceError")} ${knowledgeError}` : ""} t={t}/>
+      <EvidenceRecords records={stageRecords} loading={knowledgeLoading} error={knowledgeError ? `${t("evidenceError")} ${knowledgeError}` : ""} t={t} sourceType={KNOWLEDGE_TYPE_LABELS[language].source}/>
     </div></section>
 
+    <EngravedDivider />
     <section className="section sandhi-section"><div className="sandhi-symbol">◌</div><div><span className="section-kicker">{t("sandhiSection")}</span><h2>{t("betweenSeasons")}<br/>{t("andNext")}</h2><p>{t("sandhiRule")}</p><span className="sandhi-status">{calendar.sandhi ? t("sandhiActive") : t("sandhiInactive")}</span><div className="sandhi-detail"><p>{t("previousRitu")}: <b>{seasonName(calendar.sandhi?.previous || currentRitu)}</b></p><p>{t("upcomingRitu")}: <b>{seasonName(calendar.sandhi?.upcoming || calendar.upcoming)}</b></p><p>{t("transitionDate")}: <b>{formatCalendarDate(calendar.sandhi?.date || calendar.upcomingTransition, dateLocale)}</b></p>{calendar.sandhi ? <p>{t("dayOfWindow")}: <b>{calendar.sandhi.dayNumber}/14</b></p> : <p>{calendar.daysUntilNextTransition} {t("daysToTransition")}</p>}<small>{formatCalendarDate(calendar.sandhi?.startsAt || new Date(calendar.upcomingTransition.getFullYear(), calendar.upcomingTransition.getMonth(), calendar.upcomingTransition.getDate() - 7), dateLocale)} — {formatCalendarDate(calendar.sandhi?.endsAtExclusive || new Date(calendar.upcomingTransition.getFullYear(), calendar.upcomingTransition.getMonth(), calendar.upcomingTransition.getDate() + 6), dateLocale)}</small></div></div><div className="timeline"><span>{t("previousRitu")}</span><i/><b>7 days</b><i className="timeline-active"/><b>7 days</b><i/><span>{t("upcomingRitu")}</span></div></section>
 
     <section className="section assistant-section"><div className="assistant-copy"><span className="section-kicker">06 — {t("chatSection")}</span><h2>{t("chatTitle")}<br/><em>{t("carefulAnswers")}</em></h2><p>{t("chatIntro")}</p><span className="assistant-pill">{healthStatus === "connected" ? "FASTAPI · /CHAT" : t("chatBackendDown")}</span></div><div className="chat-preview"><div className="chat-photo"><img src="/assets/images/botanical-rosemary.webp" alt="" loading="lazy"/><span>AYURPARAM · EDUCATIONAL ASSISTANT</span></div><div className="chat-head"><span className="chat-avatar">ऋ</span><span><b>AyurParam</b><small>{t("chatSection")}</small></span><button className="chat-clear" onClick={() => { setChatMessages([]); setChatError(""); setLastChatQuestion(""); }}>{t("clearChat")}</button></div><div className="chat-body" aria-live="polite">{chatMessages.length === 0 && <><span className="chat-note">EDUCATIONAL QUESTIONS</span>{CHAT_STARTERS[language].map((starter) => <button className="chat-starter" key={starter} onClick={() => void sendChat(starter)} disabled={chatLoading}>{starter}</button>)}</>}{chatMessages.map((message) => (
