@@ -241,7 +241,14 @@
 .wisdom-heading{margin-bottom:25px}
 .wisdom-heading .section-kicker{color:#d4bb83}
 .wisdom-section h2{margin:10px 0 0;color:#f3ebdd;font:500 clamp(34px,4.5vw,52px)/1.08 "Playfair Display",Georgia,serif;letter-spacing:-.7px}
-.wisdom-card{padding:clamp(22px,4vw,42px);border:1px solid rgba(184,146,74,.45);background:linear-gradient(140deg,rgba(22,51,38,.92),rgba(9,28,20,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 54px rgba(0,0,0,.22)}
+.wisdom-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.wisdom-slide-button{display:inline-flex;align-items:center;gap:9px;min-height:38px;padding:8px 11px;border:1px solid rgba(184,146,74,.42);background:rgba(10,28,20,.65);color:#f3ebdd;font:inherit;font-size:10px;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.wisdom-slide-button:hover:not(:disabled){border-color:#d5b875;background:rgba(184,146,74,.13)}
+.wisdom-slide-button:focus-visible,.wisdom-track:focus-visible{outline:2px solid #f0d89e;outline-offset:3px}
+.wisdom-slide-button:disabled{opacity:.46;cursor:default}
+.wisdom-slide-count{color:#d9c28d;font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.wisdom-track{display:flex;align-items:stretch;gap:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:rgba(184,146,74,.65) rgba(8,24,17,.5);scroll-behavior:smooth}
+.wisdom-card{box-sizing:border-box;flex:0 0 100%;min-width:0;padding:clamp(22px,4vw,42px);border:1px solid rgba(184,146,74,.45);background:linear-gradient(140deg,rgba(22,51,38,.92),rgba(9,28,20,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 54px rgba(0,0,0,.22);scroll-snap-align:start}
 .wisdom-label{display:block;color:#d9c28d;font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
 .wisdom-sanskrit{margin:18px 0 0;padding:0;color:#f3e4bd;font:500 clamp(25px,3.5vw,39px)/1.8 "Noto Serif Devanagari","Nirmala UI",serif;text-align:center;white-space:pre-line;text-wrap:balance}
 .wisdom-transliteration{margin:10px auto 0;max-width:760px;color:#b8c8bb;font:italic 12px/1.8 "Playfair Display",Georgia,serif;text-align:center;overflow-wrap:anywhere}
@@ -255,6 +262,7 @@
 .wisdom-source small{display:block;margin-top:5px;color:#b8c8bb;font-size:9px;line-height:1.65;overflow-wrap:anywhere}
 .wisdom-source a{flex:none;color:#f0d89e;font-size:10px;line-height:1.6;text-decoration:underline;text-underline-offset:3px}
 .wisdom-source a:focus-visible{outline:2px solid #f0d89e;outline-offset:4px}
+.wisdom-translation-note{margin:12px 2px 0;color:#b8c8bb;font-size:9px;line-height:1.65}
 .assistant-section{grid-template-columns:minmax(0,1fr);gap:27px;align-items:start;padding-top:82px;padding-bottom:72px}
 .assistant-section .assistant-copy{max-width:780px}
 .assistant-section .chat-preview{width:min(100%,820px);margin:0 auto}
@@ -277,6 +285,7 @@
   .wisdom-section{padding:62px 22px}
   .wisdom-heading{margin-bottom:20px}
   .wisdom-card{padding:22px 18px}
+  .wisdom-slide-button{gap:6px;padding:8px;font-size:9px}
   .wisdom-sanskrit{font-size:clamp(23px,6.2vw,31px);line-height:1.9}
   .wisdom-meanings{grid-template-columns:1fr;gap:17px;margin-top:21px;padding-top:18px}
   .wisdom-meanings p{font-size:13px}
@@ -294,7 +303,7 @@
   .wisdom-transliteration{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){
-  .wisdom-section,.wisdom-card{scroll-behavior:auto;transition:none!important}
+  .wisdom-section,.wisdom-track,.wisdom-card{scroll-behavior:auto;transition:none!important}
 }
 
 /* Season-specific educational copy inside the existing eight-stage panel. */

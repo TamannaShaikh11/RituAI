@@ -32,6 +32,9 @@ const WISDOM_COPY = {
     review: "Desk review: needs revision. Final expert approval is pending; this passage is shown for education, not as approved evidence.",
     status: "Pending final review",
     sourceLink: "View cited chapter",
+    previous: "Previous passage",
+    next: "Next passage",
+    slide: (current, total) => `Passage ${current} of ${total}`,
   },
   हिंदी: {
     nav: "आयुर्वेदिक ज्ञान",
@@ -44,6 +47,9 @@ const WISDOM_COPY = {
     review: "डेस्क समीक्षा: संशोधन आवश्यक। विशेषज्ञ की अंतिम स्वीकृति लंबित है; यह पाठ शैक्षिक संदर्भ के लिए है, स्वीकृत साक्ष्य के रूप में नहीं।",
     status: "अंतिम समीक्षा लंबित",
     sourceLink: "उद्धृत अध्याय देखें",
+    previous: "पिछला श्लोक",
+    next: "अगला श्लोक",
+    slide: (current, total) => `${total} में से ${current} श्लोक`,
   },
   Hinglish: {
     nav: "Ayurveda wisdom",
@@ -56,12 +62,50 @@ const WISDOM_COPY = {
     review: "Desk review: needs revision. Final expert approval is pending; this passage is shown for education, not as approved evidence.",
     status: "Pending final review",
     sourceLink: "View cited chapter",
+    previous: "Previous passage",
+    next: "Next passage",
+    slide: (current, total) => `Passage ${current} of ${total}`,
   },
 };
-const RITU_SHLOKA = "तस्याशिताद्यादाहाराद्बलं वर्णश्च वर्धते।\nयस्यर्तुसात्म्यं विदितं चेष्टाहारव्यपाश्रयम्॥३॥";
-const RITU_SHLOKA_IAST = "Tasyāśitādyād āhārād balaṃ varṇaś ca vardhate | yasyartusātmyaṃ viditaṃ ceṣṭāhāravyapāśrayam || 3 ||";
-const RITU_SHLOKA_ENGLISH = "Strength and complexion are enhanced in a person who understands and follows seasonal suitability in relation to diet and conduct.";
-const RITU_SHLOKA_HINDI = "जो व्यक्ति ऋतु के अनुकूल आहार और आचरण को समझता और अपनाता है, उसमें बल और वर्ण (रूप) की वृद्धि कही गई है।";
+const WISDOM_PASSAGES = [
+  {
+    reference: "6.3",
+    sanskrit: "तस्याशिताद्यादाहाराद्बलं वर्णश्च वर्धते।\nयस्यर्तुसात्म्यं विदितं चेष्टाहारव्यपाश्रयम्॥३॥",
+    transliteration: "Tasyāśitādyād āhārād balaṃ varṇaś ca vardhate | yasyartusātmyaṃ viditaṃ ceṣṭāhāravyapāśrayam || 3 ||",
+    english: "Strength and complexion are enhanced in a person who understands and follows seasonal suitability in relation to diet and conduct.",
+    hindi: "जो व्यक्ति ऋतु के अनुकूल आहार और आचरण को समझता और अपनाता है, उसमें बल और वर्ण (रूप) की वृद्धि कही गई है।",
+    relevance: (ritu) => `For ${ritu}, this verse offers a general principle about seasonally suitable diet and conduct. It does not give a specific regimen for this Ritu.`,
+    sourceNote: "Desk review: needs revision. Final expert approval is pending; this passage is shown for education, not as approved evidence.",
+    edition: "2020 New Edition · Translator/commentator: Nathani N. · DOI: 10.47468/CSNE.2020.e01.s01.008",
+  },
+  {
+    reference: "6.4",
+    sanskrit: "इह खलु संवत्सरं षडङ्गं ऋतुविभागेन विद्यात्। तत्रादित्यस्योदगयनमादानं च त्रीन् ऋतून् शिशिरादीन् ग्रीष्मान्तान् व्यवस्येत्। वर्षादीन् पुनर्हेमन्तान्तान् दक्षिणायनं विसर्गं च॥४॥",
+    transliteration: "Iha khalu saṃvatsaraṃ ṣaḍaṅgaṃ ṛtuvibhāgena vidyāt; tatrādityasyodagayanam ādānaṃ ca trīn ṛtūñ śiśirādīn grīṣmāntān vyavasyet; varṣādīn punar hemantāntān dakṣiṇāyanaṃ visargaṃ ca.",
+    english: "The year is understood in six seasonal divisions. Uttarāyaṇa, the northward solar course and Ādāna period, covers three seasons from Śiśira to Grīṣma; Dakṣiṇāyaṇa, the southward course and Visarga period, covers Varṣā through Hemanta.",
+    hindi: "वर्ष को छह ऋतु-विभागों में समझाया गया है। उत्तरायण और आदान काल में शिशिर से ग्रीष्म तक तीन ऋतुएँ आती हैं; दक्षिणायन और विसर्ग काल में वर्षा से हेमन्त तक तीन ऋतुएँ आती हैं।",
+    relevance: () => "This passage describes the classical six-part seasonal framework and its relation to the two halves of the year.",
+    sourceNote: "Appendix passage in the supplied review form; source verification and approval in application records remain pending.",
+  },
+  {
+    reference: "6.8",
+    sanskrit: "भवति चात्र-आदावन्ते च दौर्बल्यं विसर्गादानयोर्नृणाम्।मध्ये मध्यबलं त्वन्ते श्रेष्ठमग्रे च निर्दिशेत्॥८॥",
+    transliteration: "Bhavati cātra – Ādāv ante ca daurbalyaṃ visargādānayor nṛṇām; madhye madhya-balaṃ tv ante śreṣṭham agre ca nirdiśet.",
+    english: "At the beginning of Visarga and at the end of Ādāna, human strength is described as diminished. In the middle it is moderate; at the end of Visarga and beginning of Ādāna it is described as strongest.",
+    hindi: "विसर्ग काल के आरम्भ और आदान काल के अन्त में बल कम बताया गया है। इन कालों के मध्य में बल मध्यम और विसर्ग के अन्त तथा आदान के आरम्भ में श्रेष्ठ कहा गया है।",
+    relevance: () => "The verse presents a broad seasonal pattern from the text; it is not an assessment of an individual's strength.",
+    sourceNote: "Appendix passage in the supplied review form; source verification and approval in application records remain pending.",
+  },
+  {
+    reference: "6.49",
+    sanskrit: "इत्युक्तमृतुसात्म्यं यच्चेष्टाहारव्यपाश्रयम्। उपशेते यदौचित्यादोकःसात्म्यं तदुच्यते॥४९॥",
+    transliteration: "Ity uktam ṛtusātmyaṃ yac ceṣṭāhāra-vyapāśrayam; upaśete yad aucityād okaḥsātmyaṃ tad ucyate.",
+    english: "Seasonal adaptation has been explained in relation to diet and lifestyle. What becomes agreeable and beneficial through habitual, appropriate adaptation is called Okaḥsātmya.",
+    hindi: "ऋतु-अनुकूलता आहार और आचरण से जुड़ी है। उचित अभ्यास से जो व्यक्ति को अनुकूल और हितकर हो जाए, उसे ओकःसात्म्य कहा गया है।",
+    relevance: () => "This passage distinguishes seasonal adaptation from suitability developed through appropriate habitual practice.",
+    sourceNote: "Appendix passage in the supplied review form; source verification and approval in application records remain pending.",
+  },
+];
 
 const numericValue = (value, suffix = "") => typeof value === "number" && Number.isFinite(value) ? `${value}${suffix}` : "Unavailable";
 const localDateLocale = { English: "en-IN", हिंदी: "hi-IN", Hinglish: "en-IN" };
@@ -161,6 +205,7 @@ export default function App() {
   const [knowledgeError, setKnowledgeError] = useState("");
   const [knowledgeLoading, setKnowledgeLoading] = useState(false);
   const [stage, setStage] = useState(0);
+  const [wisdomIndex, setWisdomIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [chatMessages, setChatMessages] = useState([]);
   const [chatInput, setChatInput] = useState("");
@@ -174,9 +219,11 @@ export default function App() {
   const heroPointerRef = useRef({ x: 0, y: 0 });
   const mainRef = useRef(null);
   const knowledgeSectionRef = useRef(null);
+  const wisdomTrackRef = useRef(null);
 
   const t = (key) => messages[language][key] ?? messages.English[key] ?? key;
   const wisdomCopy = WISDOM_COPY[language] || WISDOM_COPY.English;
+  const wisdomPassage = WISDOM_PASSAGES[wisdomIndex];
   const dateLocale = localDateLocale[language] || "en-IN";
   const calendar = useMemo(() => getRituContext(), []);
   const currentRitu = calendar.current;
@@ -192,6 +239,18 @@ export default function App() {
     { icon: "↗", title: language === "हिंदी" ? "हवा की गति" : "Wind speed", amount: numericValue(weather.wind_speed_kmh, " km/h"), key: "wind_speed_kmh" },
   ];
   const stageRecords = approvedRecordsForStage(knowledgeData, stage);
+
+  const selectWisdomPassage = (index) => {
+    const nextIndex = Math.max(0, Math.min(WISDOM_PASSAGES.length - 1, index));
+    setWisdomIndex(nextIndex);
+    wisdomTrackRef.current?.scrollTo({ left: nextIndex * wisdomTrackRef.current.clientWidth, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+
+  const syncWisdomPassage = (event) => {
+    const track = event.currentTarget;
+    const nextIndex = Math.max(0, Math.min(WISDOM_PASSAGES.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
+    setWisdomIndex((current) => current === nextIndex ? current : nextIndex);
+  };
 
   useEffect(() => {
     const update = () => setNavCondensed(window.scrollY > 40);
@@ -571,20 +630,28 @@ export default function App() {
           <span className="section-kicker">{wisdomCopy.context}</span>
           <h2 id="wisdom-title">{wisdomCopy.title}</h2>
         </div>
-        <article className="wisdom-card">
-          <span className="wisdom-label">{language === "हिंदी" ? "मूल संस्कृत · मूल पाठ" : language === "Hinglish" ? "Mool Sanskrit · original text" : "Original Sanskrit"}</span>
-          <blockquote lang="sa" className="wisdom-sanskrit">{RITU_SHLOKA}</blockquote>
-          <p className="wisdom-transliteration" lang="sa-Latn">{RITU_SHLOKA_IAST}</p>
-          <div className="wisdom-meanings">
-            <div><span className="wisdom-label">{wisdomCopy.englishLabel}</span><p>{RITU_SHLOKA_ENGLISH}</p></div>
-            <div><span className="wisdom-label">{wisdomCopy.hindiLabel}</span><p lang={language === "Hinglish" ? "hi-Latn" : "hi"}>{language === "Hinglish" ? "Jo vyakti ritu ke anukool aahar aur aacharan ko samajhta aur apnata hai, usmein bala aur varna (roop) ki vriddhi kahi gayi hai." : RITU_SHLOKA_HINDI}</p></div>
-          </div>
-          <p className="wisdom-relevance">{wisdomCopy.relevance(seasonName(activeRitu))}</p>
-          <div className="wisdom-source">
-            <div><span className="wisdom-review-status">{wisdomCopy.status}</span><p>{wisdomCopy.source}</p><small>{wisdomCopy.review}</small><small>2020 New Edition · Translator/commentator: Nathani N. · DOI: 10.47468/CSNE.2020.e01.s01.008</small></div>
-            <a href="https://www.carakasamhitaonline.com/index.php?title=Tasyashitiya_adhyaya" target="_blank" rel="noreferrer">{wisdomCopy.sourceLink} ↗</a>
-          </div>
-        </article>
+        <div className="wisdom-controls" aria-label={language === "हिंदी" ? "श्लोक नेविगेशन" : "Verse navigation"}>
+          <button type="button" className="wisdom-slide-button" onClick={() => selectWisdomPassage(wisdomIndex - 1)} disabled={wisdomIndex === 0} aria-label={wisdomCopy.previous}>← <span>{wisdomCopy.previous}</span></button>
+          <span className="wisdom-slide-count" aria-live="polite" aria-atomic="true">{wisdomCopy.slide(wisdomIndex + 1, WISDOM_PASSAGES.length)}</span>
+          <button type="button" className="wisdom-slide-button" onClick={() => selectWisdomPassage(wisdomIndex + 1)} disabled={wisdomIndex === WISDOM_PASSAGES.length - 1} aria-label={wisdomCopy.next}><span>{wisdomCopy.next}</span> →</button>
+        </div>
+        <div className="wisdom-track" ref={wisdomTrackRef} onScroll={syncWisdomPassage} tabIndex={0} aria-label={language === "हिंदी" ? "आयुर्वेद के श्लोक, क्षैतिज रूप से स्क्रॉल करें" : "Ayurvedic verses, scroll horizontally"}>
+          {WISDOM_PASSAGES.map((passage, index) => <article className="wisdom-card" key={passage.reference} aria-label={wisdomCopy.slide(index + 1, WISDOM_PASSAGES.length)}>
+            <span className="wisdom-label">{language === "हिंदी" ? "मूल संस्कृत · मूल पाठ" : language === "Hinglish" ? "Mool Sanskrit · original text" : "Original Sanskrit"}</span>
+            <blockquote lang="sa" className="wisdom-sanskrit">{passage.sanskrit}</blockquote>
+            <p className="wisdom-transliteration" lang="sa-Latn">{passage.transliteration}</p>
+            <div className="wisdom-meanings">
+              <div><span className="wisdom-label">{wisdomCopy.englishLabel}</span><p>{passage.english}</p></div>
+              <div><span className="wisdom-label">{wisdomCopy.hindiLabel}</span><p lang={language === "Hinglish" ? "hi-Latn" : "hi"}>{language === "Hinglish" ? "Yeh mool shloka ka saral Hindi bhavarth hai; yeh alag se pramanit classical translation nahi hai." : passage.hindi}</p></div>
+            </div>
+            <p className="wisdom-relevance">{passage.relevance(seasonName(activeRitu))}</p>
+            <div className="wisdom-source">
+              <div><span className="wisdom-review-status">{wisdomCopy.status}</span><p>Caraka Saṃhitā · Sūtrasthāna · Tasyāśitīya Adhyāya · {passage.reference}</p><small>{passage.sourceNote}</small><small>2020 New Edition · Translator/commentator: Nathani N. · DOI: 10.47468/CSNE.2020.e01.s01.008</small></div>
+              <a href="https://www.carakasamhitaonline.com/index.php?title=Tasyashitiya_adhyaya" target="_blank" rel="noreferrer">{wisdomCopy.sourceLink} ↗</a>
+            </div>
+          </article>)}
+        </div>
+        <p className="wisdom-translation-note">English renderings are explanatory, not verbatim translations. These verses are educational material; the supplied review form states that approval must still be explicitly recorded in RITU-AI's evidence records.</p>
       </div>
     </section>
 
