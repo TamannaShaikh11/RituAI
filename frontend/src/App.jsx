@@ -8,9 +8,9 @@ import "./App.css";
 
 const STAGE_CONCEPTS = [[], ["Guna"], [], ["Dosha"], ["Agni", "Bala"], ["Ritucharya"], ["Ahara", "Vihara"], []];
 const CHAT_STARTERS = {
-  English: ["What is Ritucharya?", "What does Ritu Sandhi mean?", "How does RITU-AI use local weather?"],
-  हिंदी: ["ऋतुचर्या क्या है?", "ऋतु संधि का क्या अर्थ है?", "RITU-AI स्थानीय मौसम का उपयोग कैसे करता है?"],
-  Hinglish: ["Ritucharya kya hai?", "Ritu Sandhi ka kya matlab hai?", "RITU-AI local weather kaise use karta hai?"],
+  English: ["What is Ritucharya?", "What does Ritu Sandhi mean?"],
+  हिंदी: ["ऋतुचर्या क्या है?", "ऋतु संधि का क्या अर्थ है?"],
+  Hinglish: ["Ritucharya kya hai?", "Ritu Sandhi ka kya matlab hai?"],
 };
 const STAGE_INDEX = ["Environmental context", "Guna interpretation", "Ritu context", "Classical Dosha dynamics", "Agni & Bala", "Ritucharya", "Ahara & Vihara", "Ritu Sandhi"];
 const SCRAMBLE_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzऋतुगुणआहारविहार";
