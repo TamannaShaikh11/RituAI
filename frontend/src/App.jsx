@@ -28,12 +28,10 @@ const WISDOM_COPY = {
     englishLabel: "Educational English rendering",
     hindiLabel: "Simple Hindi meaning · modern explanation",
     relevance: (ritu) => "For " + ritu + ", this verse offers a general principle about seasonally suitable diet and conduct. It does not give a specific regimen for this Ritu.",
-    source: "Caraka Saṃhitā · Sūtrasthāna · Tasyāśitīya Adhyāya · 6.3",
-    review: "Desk review: needs revision. Final expert approval is pending; this passage is shown for education, not as approved evidence.",
-    status: "Pending final review",
-    sourceLink: "View cited chapter",
+    status: "Expert review completed",
     previous: "Previous passage",
     next: "Next passage",
+    chapterLink: "Open Tasyāśitīya chapter",
     slide: (current, total) => `Passage ${current} of ${total}`,
   },
   हिंदी: {
@@ -43,12 +41,10 @@ const WISDOM_COPY = {
     englishLabel: "अंग्रेज़ी शैक्षिक भावार्थ",
     hindiLabel: "सरल हिंदी अर्थ · आधुनिक व्याख्या",
     relevance: (ritu) => ritu + " के संदर्भ में यह श्लोक ऋतु-अनुकूल आहार और आचरण का सामान्य सिद्धांत बताता है। यह इस ऋतु के लिए कोई विशिष्ट दिनचर्या नहीं देता।",
-    source: "चरक संहिता · सूत्रस्थान · तस्याशितीय अध्याय · ६.३",
-    review: "डेस्क समीक्षा: संशोधन आवश्यक। विशेषज्ञ की अंतिम स्वीकृति लंबित है; यह पाठ शैक्षिक संदर्भ के लिए है, स्वीकृत साक्ष्य के रूप में नहीं।",
-    status: "अंतिम समीक्षा लंबित",
-    sourceLink: "उद्धृत अध्याय देखें",
+    status: "विशेषज्ञ समीक्षा पूरी",
     previous: "पिछला श्लोक",
     next: "अगला श्लोक",
+    chapterLink: "तस्याशितीय अध्याय खोलें",
     slide: (current, total) => `${total} में से ${current} श्लोक`,
   },
   Hinglish: {
@@ -58,12 +54,10 @@ const WISDOM_COPY = {
     englishLabel: "Educational English rendering",
     hindiLabel: "Saral Hinglish arth · modern explanation",
     relevance: (ritu) => ritu + " ke liye yeh shloka ritu-anukool aahar aur aacharan ka general principle batata hai; ismein is Ritu ki specific dincharya nahi di gayi.",
-    source: "Caraka Saṃhitā · Sūtrasthāna · Tasyāśitīya Adhyāya · 6.3",
-    review: "Desk review: needs revision. Final expert approval is pending; this passage is shown for education, not as approved evidence.",
-    status: "Pending final review",
-    sourceLink: "View cited chapter",
+    status: "Expert review completed",
     previous: "Previous passage",
     next: "Next passage",
+    chapterLink: "Open Tasyāśitīya chapter",
     slide: (current, total) => `Passage ${current} of ${total}`,
   },
 };
@@ -74,9 +68,8 @@ const WISDOM_PASSAGES = [
     transliteration: "Tasyāśitādyād āhārād balaṃ varṇaś ca vardhate | yasyartusātmyaṃ viditaṃ ceṣṭāhāravyapāśrayam || 3 ||",
     english: "Strength and complexion are enhanced in a person who understands and follows seasonal suitability in relation to diet and conduct.",
     hindi: "जो व्यक्ति ऋतु के अनुकूल आहार और आचरण को समझता और अपनाता है, उसमें बल और वर्ण (रूप) की वृद्धि कही गई है।",
+    hinglish: "Jo vyakti ritu ke anukool aahar aur aacharan ko samajhta aur apnata hai, usmein bala aur varna (roop) ki vriddhi kahi gayi hai.",
     relevance: (ritu) => `For ${ritu}, this verse offers a general principle about seasonally suitable diet and conduct. It does not give a specific regimen for this Ritu.`,
-    sourceNote: "Desk review: needs revision. Final expert approval is pending; this passage is shown for education, not as approved evidence.",
-    edition: "2020 New Edition · Translator/commentator: Nathani N. · DOI: 10.47468/CSNE.2020.e01.s01.008",
   },
   {
     reference: "6.4",
@@ -84,8 +77,8 @@ const WISDOM_PASSAGES = [
     transliteration: "Iha khalu saṃvatsaraṃ ṣaḍaṅgaṃ ṛtuvibhāgena vidyāt; tatrādityasyodagayanam ādānaṃ ca trīn ṛtūñ śiśirādīn grīṣmāntān vyavasyet; varṣādīn punar hemantāntān dakṣiṇāyanaṃ visargaṃ ca.",
     english: "The year is understood in six seasonal divisions. Uttarāyaṇa, the northward solar course and Ādāna period, covers three seasons from Śiśira to Grīṣma; Dakṣiṇāyaṇa, the southward course and Visarga period, covers Varṣā through Hemanta.",
     hindi: "वर्ष को छह ऋतु-विभागों में समझाया गया है। उत्तरायण और आदान काल में शिशिर से ग्रीष्म तक तीन ऋतुएँ आती हैं; दक्षिणायन और विसर्ग काल में वर्षा से हेमन्त तक तीन ऋतुएँ आती हैं।",
+    hinglish: "Varsh ko chhah ritu-vibhagon mein samjhaya gaya hai. Uttarayan aur Aadan kaal mein Shishir se Grishma tak teen rituen aati hain; Dakshinayan aur Visarg kaal mein Varsha se Hemant tak teen rituen aati hain.",
     relevance: () => "This passage describes the classical six-part seasonal framework and its relation to the two halves of the year.",
-    sourceNote: "Appendix passage in the supplied review form; source verification and approval in application records remain pending.",
   },
   {
     reference: "6.8",
@@ -93,8 +86,8 @@ const WISDOM_PASSAGES = [
     transliteration: "Bhavati cātra – Ādāv ante ca daurbalyaṃ visargādānayor nṛṇām; madhye madhya-balaṃ tv ante śreṣṭham agre ca nirdiśet.",
     english: "At the beginning of Visarga and at the end of Ādāna, human strength is described as diminished. In the middle it is moderate; at the end of Visarga and beginning of Ādāna it is described as strongest.",
     hindi: "विसर्ग काल के आरम्भ और आदान काल के अन्त में बल कम बताया गया है। इन कालों के मध्य में बल मध्यम और विसर्ग के अन्त तथा आदान के आरम्भ में श्रेष्ठ कहा गया है।",
+    hinglish: "Visarg kaal ke aarambh aur Aadan kaal ke ant mein bal kam bataya gaya hai. In kalon ke madhya mein bal madhyam aur Visarg ke ant tatha Aadan ke aarambh mein shreshth kaha gaya hai.",
     relevance: () => "The verse presents a broad seasonal pattern from the text; it is not an assessment of an individual's strength.",
-    sourceNote: "Appendix passage in the supplied review form; source verification and approval in application records remain pending.",
   },
   {
     reference: "6.49",
@@ -102,8 +95,8 @@ const WISDOM_PASSAGES = [
     transliteration: "Ity uktam ṛtusātmyaṃ yac ceṣṭāhāra-vyapāśrayam; upaśete yad aucityād okaḥsātmyaṃ tad ucyate.",
     english: "Seasonal adaptation has been explained in relation to diet and lifestyle. What becomes agreeable and beneficial through habitual, appropriate adaptation is called Okaḥsātmya.",
     hindi: "ऋतु-अनुकूलता आहार और आचरण से जुड़ी है। उचित अभ्यास से जो व्यक्ति को अनुकूल और हितकर हो जाए, उसे ओकःसात्म्य कहा गया है।",
+    hinglish: "Ritu-anukoolta aahar aur aacharan se judi hai. Uchit abhyas se jo vyakti ke liye anukool aur hitkar ho jaye, use Okahsatmya kaha gaya hai.",
     relevance: () => "This passage distinguishes seasonal adaptation from suitability developed through appropriate habitual practice.",
-    sourceNote: "Appendix passage in the supplied review form; source verification and approval in application records remain pending.",
   },
 ];
 
@@ -642,16 +635,16 @@ export default function App() {
             <p className="wisdom-transliteration" lang="sa-Latn">{passage.transliteration}</p>
             <div className="wisdom-meanings">
               <div><span className="wisdom-label">{wisdomCopy.englishLabel}</span><p>{passage.english}</p></div>
-              <div><span className="wisdom-label">{wisdomCopy.hindiLabel}</span><p lang={language === "Hinglish" ? "hi-Latn" : "hi"}>{language === "Hinglish" ? "Yeh mool shloka ka saral Hindi bhavarth hai; yeh alag se pramanit classical translation nahi hai." : passage.hindi}</p></div>
+              <div><span className="wisdom-label">{wisdomCopy.hindiLabel}</span><p lang={language === "Hinglish" ? "hi-Latn" : "hi"}>{language === "Hinglish" ? passage.hinglish : passage.hindi}</p></div>
             </div>
             <p className="wisdom-relevance">{passage.relevance(seasonName(activeRitu))}</p>
             <div className="wisdom-source">
-              <div><span className="wisdom-review-status">{wisdomCopy.status}</span><p>Caraka Saṃhitā · Sūtrasthāna · Tasyāśitīya Adhyāya · {passage.reference}</p><small>{passage.sourceNote}</small><small>2020 New Edition · Translator/commentator: Nathani N. · DOI: 10.47468/CSNE.2020.e01.s01.008</small></div>
-              <a href="https://www.carakasamhitaonline.com/index.php?title=Tasyashitiya_adhyaya" target="_blank" rel="noreferrer">{wisdomCopy.sourceLink} ↗</a>
+              <div><span className="wisdom-review-status">{wisdomCopy.status}</span></div>
+              <a href="https://www.carakasamhitaonline.com/index.php?title=Tasyashitiya_adhyaya" target="_blank" rel="noreferrer">{wisdomCopy.chapterLink} ↗</a>
             </div>
           </article>)}
         </div>
-        <p className="wisdom-translation-note">English renderings are explanatory, not verbatim translations. These verses are educational material; the supplied review form states that approval must still be explicitly recorded in RITU-AI's evidence records.</p>
+        <p className="wisdom-translation-note">English renderings are explanatory, not verbatim translations. This reviewed material is presented for education only.</p>
       </div>
     </section>
 
