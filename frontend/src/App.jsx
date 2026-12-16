@@ -216,13 +216,13 @@ export default function App() {
 
   const t = (key) => messages[language][key] ?? messages.English[key] ?? key;
   const wisdomCopy = WISDOM_COPY[language] || WISDOM_COPY.English;
-  const wisdomPassage = WISDOM_PASSAGES[wisdomIndex];
   const dateLocale = localDateLocale[language] || "en-IN";
   const calendar = useMemo(() => getRituContext(), []);
   const currentRitu = calendar.current;
   const activeRitu = RITUS.find((item) => item.name === selectedRitu) || currentRitu;
   const activeName = activeRitu.name;
   const seasonalStage = seasonalContent[activeName]?.[SEASONAL_FUNCTIONS[stage]?.key];
+  const seasonalParagraphs = seasonalStage?.paragraphs?.[language];
   const weather = environmentData?.environment || {};
   const weatherMood = typeof weather.precipitation_mm === "number" ? (weather.precipitation_mm > 0 ? "rainy" : "clear") : "unknown";
   const metrics = [
@@ -604,7 +604,7 @@ export default function App() {
         </div>
         <div className="framework knowledge-enter"><div className="framework-list" role="tablist" aria-label={t("knowledgeSection")}>{messages[language].frameworkStages.map((name, index) => <button role="tab" aria-selected={stage === index} aria-controls="knowledge-stage-panel" tabIndex={stage === index ? 0 : -1} className={stage === index ? "active" : ""} onClick={() => setStage(index)} onKeyDown={(event) => { let next = null; if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % messages[language].frameworkStages.length; if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index - 1 + messages[language].frameworkStages.length) % messages[language].frameworkStages.length; if (event.key === "Home") next = 0; if (event.key === "End") next = messages[language].frameworkStages.length - 1; if (next !== null) { event.preventDefault(); setStage(next); event.currentTarget.parentElement?.querySelectorAll('[role="tab"]')[next]?.focus(); } }} key={STAGE_INDEX[index]}><span>0{index + 1}</span>{name}<span className="stage-arrow">↗</span></button>)}</div><div className="framework-detail" id="knowledge-stage-panel" role="tabpanel" aria-live="polite"><span className="section-kicker">{t("stage")} 0{stage + 1} / 08</span><span className="knowledge-type-badge knowledge-stage-type">{t("seasonalEducation")}</span><h3>{messages[language].frameworkStages[stage]}</h3><p>{messages[language].stageDescriptions[stage]} {stage === 2 ? `${t("selectedSeason")}: ${seasonName(activeRitu)}.` : ""}</p>
       <div className="seasonal-stage-copy" aria-label={`${seasonName(activeRitu)} · ${messages[language].frameworkStages[stage]}`}>
-        {seasonalStage?.paragraphs?.map((paragraph, index) => <p className="seasonal-stage-paragraph" key={`${activeName}-${stage}-${index}`}>{paragraph}</p>)}
+        {seasonalParagraphs?.map((paragraph, index) => <p className="seasonal-stage-paragraph" key={`${activeName}-${stage}-${language}-${index}`}>{paragraph}</p>)}
         {seasonalStage?.source && <div className="seasonal-stage-source"><span>{t("textualReference")}</span><a href={seasonalStage.source.url} target="_blank" rel="noreferrer">{seasonalStage.source.title} · {seasonalStage.source.reference}</a></div>}
         <p className="seasonal-stage-disclaimer">{t("educationDisclaimer")}</p>
       </div>
